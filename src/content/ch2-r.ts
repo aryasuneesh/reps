@@ -8,7 +8,7 @@ export const ch2: Chapter = {
       id: 'vectors', title: 'Everything is a vector', blurb: 'c(), positions from 1, no loops', lang: 'r',
       steps: [
         idea('R works on whole rows of numbers', 'c() glues values into a vector. Maths hits every element at once.', {
-          lang: 'r', scene: S.recycling, code: 'x <- c(10, 20, 30)\nx[1]       # 10, not 20\nx + 1      # 11 21 31\nlength(x)  # 3',
+          lang: 'r', scene: S.recycling, code: 'x <- c(10, 20, 30)\nx[1]         # 10, not 20\nx + 1        # 11 21 31\nlength(x)    # 3\nx + c(1, 2)  # recycled, with a warning: 3 is no multiple of 2',
           why: 'Data is columns. R was built so you can talk about a whole column.', alt: 'In Python you need a comprehension or NumPy: np.array(x) + 1.',
           hood: 'Even 5 is a vector, of length 1. It is repeated to match the longer one. That is called recycling.',
         }),
@@ -20,7 +20,7 @@ export const ch2: Chapter = {
           ask: [['What is c(1, 2, 3) * c(10, 100, 1000)?', ['10 200 3000', '1110', 'Error'], 0, 'Same length, so elements pair up by position.'], ['In plain Python, what does [1, 2] * 2 give?', ['[2, 4]', '[1, 2, 1, 2]', 'Error'], 1, 'Python lists repeat. Only NumPy arrays and R vectors do maths per element.']],
         }),
         idea('Filter with a question', 'Put a TRUE/FALSE question inside the square brackets.', {
-          lang: 'r', scene: S.logical, code: 'x[x > 15]          # values\nwhich(x > 15)      # positions\nsum(x > 15)        # how many\nmean(x > 15)       # what share',
+          lang: 'r', scene: S.logical, code: 'x <- c(10, 20, 30)\nx > 15             # the question itself\nx[x > 15]          # values\nwhich(x > 15)      # positions\nsum(x > 15)        # how many\nmean(x > 15)       # what share',
           why: 'TRUE counts as 1 and FALSE as 0. So sum() counts and mean() gives a share.', hood: 'Combine questions with & (and), | (or), ! (not). %in% asks "is it one of these?".',
         }),
         code('vectors-c2', 'r', 'From `age`, store in `share` the share of people who are 18 or older.', {
@@ -138,7 +138,7 @@ export const ch2: Chapter = {
       id: 'rflow', title: 'Loops and functions in R', blurb: 'if, for, while, function', lang: 'r',
       steps: [
         idea('Same ideas, different brackets', 'You know these from Python. Only the clothes change.', {
-          lang: 'r', code: 'grade <- function(x, pass = 10) {\n  if (is.na(x)) {\n    "unknown"\n  } else if (x >= pass) {\n    "pass"\n  } else {\n    "fail"\n  }\n}\ngrade(12)',
+          lang: 'r', code: 'grade <- function(x, pass = 10) {\n  if (is.na(x)) {\n    "unknown"\n  } else if (x >= pass) {\n    "pass"\n  } else {\n    "fail"\n  }\n}\ngrade(12)\ngrade(NA)\ngrade(c(12, 8))   # error: if () wants one TRUE or FALSE\nifelse(c(12, 8) >= 10, "pass", "fail")   # whole vector',
           why: 'Curly brackets mark blocks. Indentation is only for humans.', alt: 'ifelse(x >= 10, "pass", "fail") for a whole vector. if () looks at one value only.',
           hood: 'A function returns its last value. next skips a round (Python: continue), break leaves the loop.',
         }),
@@ -149,6 +149,17 @@ export const ch2: Chapter = {
           walk: ['`n %% 15 == 0` catches multiples of both 3 and 5.', 'Only if that fails do we ask about 3, then 5.', '`as.character(n)` keeps the result type the same everywhere.', '`sapply(1:15, fizz)` runs it on many values.'],
           ask: [['What would fizz(15) give if the 3 check came first?', ['"Fizz"', '"FizzBuzz"', '"Buzz"'], 0, 'The first TRUE wins and the rest is skipped. case_when() works the same way.'], ['What is 7 %/% 2 in R?', ['3.5', '3', '1'], 1, '%/% is whole division, like // in Python.']],
         }),
+        idea('switch: pick one by name', 'One text value decides which line runs. Shorter than a ladder of else if.', {
+          lang: 'r', code: 'area <- function(shape, x) {\n  switch(shape,\n    square = x^2,\n    circle = pi * x^2,\n    stop("unknown shape: ", shape))   # no name: the default\n}\narea("square", 3)\narea("circle", 1)\narea("star", 1)               # error, from stop()\nswitch(2, "a", "b", "c")      # by position\nis.null(switch(9, "a", "b"))  # by position there is no default', why: 'Every case sits on its own line, so a missing one is easy to spot.', alt: 'Python: match and case, with case _ as the default. For a whole column: case_when() or a join.', hood: 'switch() looks at one value, like if. An empty case falls through to the next one: food = , book = 0.03.',
+        }),
+        code('rflow-c4', 'r', 'Write `rate(kind)` with `switch()`: food and book give 0.03, wine gives 0.14, everything else gives 0.17.', {
+          start: 'rate <- function(kind) {\n  \n}', sol: 'rate <- function(kind) {\n  switch(kind,\n    food = ,\n    book = 0.03,\n    wine = 0.14,\n    0.17)\n}',
+          tests: ['rate("food")', 'rate("book")', 'rate("wine")', 'rate("car")'], must: ['switch'],
+          walk: ['`switch(kind, ...)` compares the text in `kind` with the names.', '`food = ,` is empty, so R falls through to the next case. Food and book share one line.', 'The last value has no name. It is used when nothing else fits.'],
+          ask: [['What does switch give for an unknown name when there is no default?', ['An error', 'NULL, and nothing is printed'], 1, 'It stays silent. So add a default, or stop() with a clear message.'], ['Can you pass a whole column to switch?', ['Yes', 'No, only one value'], 1, 'For a column use case_when(), recode_values() or a join with a small table.']],
+          hints: ['switch(kind, name = value, ..., default)', 'Leave a case empty to share the value of the next one: food = , book = 0.03'],
+          why: 'Names on the left, results on the right. A value without a name at the end catches the rest.',
+        }),
         code('rflow-c2', 'r', 'Add up `masses` in order. Skip NA. Stop once the total is above 100. Store the total in `total` and how many were added in `n`.', {
           setup: 'masses <- c(40, NA, 35, 30, 50)', start: 'total <- 0\nn <- 0\n', sol: 'total <- 0\nn <- 0\nfor (m in masses) {\n  if (is.na(m)) next\n  total <- total + m\n  n <- n + 1\n  if (total > 100) break\n}', tests: ['total', 'n'], must: ['for'],
           hints: ['for (m in masses) { ... }', 'if (is.na(m)) next, and later if (total > 100) break'], why: 'next and break keep the body flat. No deep nesting.',
@@ -156,8 +167,8 @@ export const ch2: Chapter = {
           ask: [['Could cumsum(masses) replace this loop right away?', ['Yes, as it is', 'No, NA would spoil everything after it'], 1, 'cumsum keeps NA from the first missing value on. Drop NAs first.'], ['When is a loop the right choice in R?', ['Always', 'When each step depends on the one before', 'Never'], 1, 'If the steps are independent, vectorised code or map() is clearer.']],
         }),
         idea('Make the box first, then fill it', 'Growing a vector inside a loop copies it every single time.', {
-          lang: 'r', code: 'out <- numeric(length(x))      # empty box\nfor (i in seq_along(x)) {\n  out[i] <- x[i]^2\n}\n# or simply\nx^2\nsapply(x, \\(v) v^2)',
-          why: 'For 100,000 steps the difference is seconds against minutes.', alt: 'Python lists are fine to grow with append. NumPy arrays are not.', hood: '\\(v) is short for function(v).',
+          lang: 'r', code: 'x <- c(1, 2, 3)\nout <- numeric(length(x))      # empty box\nfor (i in seq_along(x)) {\n  out[i] <- x[i]^2\n}\nx^2                            # or simply this\nsapply(x, \\(v) v^2)\n1:length(NULL)                 # trap: 1 0\nseq_along(NULL)                # safe: nothing to loop over',
+          why: 'For 100,000 steps that is many seconds instead of milliseconds.', alt: 'Python: append is fast. But x = x + [i] copies the whole list each time, just like c(x, i) in R.', hood: '\\(v) is short for function(v).',
         }),
         code('rflow-c3', 'r', 'Write `steps_to_one(n)`: halve n if even, else 3n + 1. Count steps until 1. Stop with an error if n is below 1.', {
           setup: 'fails <- function(e) inherits(try(e, silent = TRUE), "try-error")', start: 'steps_to_one <- function(n) {\n  \n}',
@@ -172,13 +183,14 @@ export const ch2: Chapter = {
         card('rflow-k2', 'R: if vs ifelse', 'if () takes one TRUE/FALSE. ifelse() works on a whole vector.'),
         card('rflow-k3', 'R: safe way to loop over positions', 'for (i in seq_along(x)). 1:length(x) breaks when x is empty.'),
         oral('rflow-k4', 'Why should you not grow a vector inside a loop in R?', 'Each c(out, new) copies everything so far, so time grows with the square of n. Create the full vector first, or use a vectorised function.'),
+        card('rflow-k9', 'R and Python: choose between many fixed values', 'R: switch(x, a = 1, b = 2, default). Python: match x: with case "a": and case _: as the default.'),
       ],
     },
     {
       id: 'pipes', title: 'Pipes and map', blurb: '|>, anonymous functions, purrr', lang: 'r',
       steps: [
         idea('The pipe: say it in order', 'x |> f(y) means f(x, y). The left side becomes the first argument.', {
-          lang: 'r', scene: S.pipe, code: 'round(sum(sqrt(nums)), 1)   # inside out\n\nnums |>                     # step by step\n  sqrt() |>\n  sum() |>\n  round(1)',
+          lang: 'r', scene: S.pipe, code: 'nums <- c(4, 9, 16)\nround(sum(sqrt(nums)), 1)   # inside out\n\nnums |>                     # step by step\n  sqrt() |>\n  sum() |>\n  round(1)',
           why: 'You read what happens in the order it happens.', alt: '%>% is the older pipe from magrittr. pandas chains with dots: df.query(...).head().',
           hood: 'R rewrites the code before running it, so |> costs nothing. The brackets after the function name are required.',
         }),
@@ -190,7 +202,7 @@ export const ch2: Chapter = {
           ask: [['What is 10 |> seq(20, by = 5)?', ['seq(10, 20, by = 5)', 'seq(20, 10, by = 5)', 'Error'], 0, 'The left side slides in as the first argument.'], ['The data must go into an argument called data = . How?', ['df |> lm(y ~ x, data = _)', 'df |> lm(y ~ x)', 'It is not possible'], 0, 'The underscore marks the spot. It only works with a named argument.']],
         }),
         idea('map: do this to each one', 'The ending tells you what comes back.', {
-          lang: 'r', scene: S.mapList, code: 'library(purrr)\nmap(scores, mean)           # list\nmap_dbl(scores, mean)       # numbers\nmap_int(scores, length)     # whole numbers\nmap_chr(scores, \\(s) class(s))',
+          lang: 'r', scene: S.mapList, code: 'library(purrr)\nscores <- list(ana = c(1, 2), ben = c(3, 4, 5))\nmap(scores, mean)           # list\nmap_dbl(scores, mean)       # numbers\nmap_int(scores, length)     # whole numbers\nmap_chr(scores, \\(s) class(s))\nmap_int(scores, mean)       # error: 1.5 is not a whole number',
           why: 'map_dbl fails loudly if one result is not a single number. You catch problems early.', alt: 'sapply() guesses the output type, which can surprise you. In Python: [mean(s) for s in scores].',
           hood: 'A name in quotes pulls that element out: map_dbl(tests, "p.value").',
         }),

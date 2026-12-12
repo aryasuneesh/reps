@@ -32,6 +32,9 @@ function parse(lang: Lang, src: string): Entry[] {
 }
 
 export const entries: Entry[] = [...parse('py', pyCore), ...parse('py', pyData), ...parse('py', algo), ...parse('r', rCore), ...parse('r', rLang), ...parse('r', rData), ...parse('r', rPlot)]
+/** The imports a pop-up example needs. `libs` comes from out.json. */
+export const needs = (e: Entry, libs = '') => (e.lang === 'r' ? libs.split(' ').filter(Boolean).map((p) => `library(${p})`)
+  : Object.entries({ np: 'numpy', pd: 'pandas' }).filter(([k]) => new RegExp(`\\b${k}\\.`).test(e.code)).map(([k, p]) => `import ${p} as ${k}`)).join('\n')
 export const byId = new Map(entries.map((e) => [e.id, e]))
 
 /** Explanations switch language halfway ("R: ..."). The last name before a spot decides. */

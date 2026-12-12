@@ -398,4 +398,26 @@ Use a test on several columns inside filter().
 > df |> filter(if_any(c(q1, q2), is.na))
 > df |> filter(if_all(c(q1, q2), \(x) !is.na(x)))
 = if_any: at least one column passes. if_all: every column passes.
+
+# switch()
+Compares one text value with the names and runs the line that fits.
+> f <- function(x) switch(x, food = , book = 0.03, wine = 0.14, 0.17)
+> f("food")
+> f("car")
+= food has nothing after the =, so R falls through to the next case. The last one has no name: it is the default.
+! Give it one value, not a vector. With a number it picks by position, and then there is no default.
+
+# ls()
+Lists the names you have made in this session.
+> e <- new.env()
+> assign("x", 1, envir = e)
+> ls(e)
+= Without an argument it looks at the place where you call it. Names that start with a dot stay hidden.
+
+# rm(list = ls())
+Removes all names from the session.
+> x <- 1
+> rm(list = ls())
+> exists("x")
+= Loaded packages, options and the working folder stay as they are. Only a restart gives a clean session.
 `

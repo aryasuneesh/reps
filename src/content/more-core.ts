@@ -5,7 +5,7 @@ export const operators: Lesson = {
   id: 'operators', title: 'Operators and identity', blurb: 'precedence, is vs ==, and / or, bits', lang: 'py',
   steps: [
     idea('What runs first', 'Power, then minus sign, then * / // %, then + -, then comparisons, then not, and, or.', {
-      lang: 'py', code: '-2 ** 2        # -4, power first\n7 // 2, 7 % 2  # 3, 1\ndivmod(7, 2)   # (3, 1), both at once\n1 < x < 10     # chained, Python only\na, b = b, a    # swap without a helper',
+      lang: 'py', code: '-2 ** 2        # -4, power first\n7 // 2, 7 % 2  # 3, 1\ndivmod(7, 2)   # (3, 1), both at once\nx = 5\n1 < x < 10     # chained. A syntax error in R\na, b = 1, 2\na, b = b, a    # swap without a helper\nfirst, *rest = [1, 2, 3]   # rest takes what is left',
       why: 'Wrong precedence gives wrong numbers without an error.', alt: 'Brackets. They cost nothing and everyone understands them.',
       hood: 'R: ^ for power, %/% for whole division, %% for the rest. In R, -2^2 is also -4, but -2:3 is -2 to 3.',
     }),
@@ -17,7 +17,7 @@ export const operators: Lesson = {
       hints: ['Start with the small unit: divmod(secs, 60).', 'Split the minutes again with divmod(m, 60).'], why: 'Divide and rest belong together. divmod gives you both.',
     }),
     idea('and / or stop early', 'The right side runs only if it is needed.', {
-      lang: 'py', code: 'if xs and xs[0] > 5:      # safe for empty lists\nname = user or "guest"    # first true-ish value\n\n# R has two versions\n# x > 1 & y > 1     whole vectors\n# a && b            one TRUE/FALSE, stops early',
+      lang: 'py', code: 'xs = []\nxs and xs[0] > 5          # stops at xs, so no crash\nuser = ""\nname = user or "guest"    # first true-ish value\n0 or 7, 3 and 7           # you get a value, not True\n\n# R has two versions\n# x > 1 & y > 1     whole vectors\n# a && b            one TRUE/FALSE, stops early',
       why: 'Use it as a guard: check first, then touch.', alt: 'In pandas and NumPy use & and |, with brackets.',
       hood: 'Python\'s & works on the bits of whole numbers: 6 & 3 is 110 & 011 = 010, so 2. In R that is bitwAnd(6, 3).',
     }),
@@ -29,7 +29,7 @@ export const operators: Lesson = {
       hints: ['An empty list counts as False, and so does None.', 'bool(xs) and ...'], why: 'The order is the protection. Check first, then use.',
     }),
     idea('Memory tricks you should not rely on', 'Python keeps one copy of small numbers and some texts.', {
-      lang: 'py', code: 'a = 5; b = 5\na is b         # True, small numbers are shared\nx = int("1000"); y = int("1000")\nx is y         # False\n\nx is None      # the one place where "is" is right',
+      lang: 'py', code: 'a = 5; b = 5\na is b         # True, small numbers are shared\nx = int("1000"); y = int("1000")\nx is y         # False\nx == y         # True\nx is None      # the one place where "is" is right',
       why: 'Use == for values. Use is only for None.', alt: 'R: identical(x, y) compares type and content. R has no visible sharing.',
       hood: 'CPython stores the numbers from -5 to 256 once. It is an inside detail and can change.',
     }),
@@ -54,7 +54,7 @@ export const collections: Lesson = {
   id: 'collections', title: 'List, tuple, set, dict', blurb: 'pick the right box', lang: 'py',
   steps: [
     idea('Four boxes', 'Ask two questions: does order matter, and will it change?', {
-      lang: 'py', code: '[3, 1, 3]         # list: order, can change\n(3, 1)            # tuple: order, fixed\n{3, 1}            # set: no order, no doubles\n{"a": 3}          # dict: key and value\n\ntype(x), isinstance(x, list)\nint("12"), float("1.5"), str(3), list("abc"), set([1, 1])',
+      lang: 'py', code: 'x = [3, 1, 3]     # list: order, can change\n(3, 1)            # tuple: order, fixed\n{3, 1, 3}         # set: no order, no doubles\n{"a": 3}          # dict: key and value\n\ntype(x), isinstance(x, list), x.index(1)\nint("12"), float("1.5"), str(3), list("abc"), set([1, 1])\n"3" + 4           # TypeError: Python never mixes types',
       why: 'The right box makes the code short and fast.', alt: 'R: vector for one type, list for mixed things, named list instead of a dict, unique() instead of a set.',
       hood: 'Python never mixes text and numbers for you: "3" + 4 is a TypeError. R\'s c("3", 4) quietly becomes text.',
     }),
@@ -66,7 +66,7 @@ export const collections: Lesson = {
       hints: ['append, insert(0, ...), remove(...), pop()', 'Only pop gives something back.'], why: 'These methods change the list and return None, except pop.',
     }),
     idea('Sets answer "who is in both?"', 'Union, overlap and difference in one symbol.', {
-      lang: 'py', code: 'a & b    # in both\na | b    # in at least one\na - b    # only in a\na ^ b    # in exactly one\na <= b   # is a inside b?',
+      lang: 'py', code: 'a = {1, 2, 3}\nb = {2, 3, 4}\na & b    # in both\na | b    # in at least one\na - b    # only in a\na ^ b    # in exactly one\n{2, 3} <= a   # is the first one inside a?',
       why: 'Lookup in a set is instant, and doubles disappear.', alt: 'R: intersect(a, b), union(a, b), setdiff(a, b), x %in% a.', hood: 'Same technique as dict keys: hashing. So items must be unchangeable.',
     }),
     code('collections-c2', 'py', 'Compare two guest lists: `both` (came both days), `only_sat`, and `total` (number of different people). Use sets. Give `both` and `only_sat` as sorted lists.', {
@@ -76,7 +76,7 @@ export const collections: Lesson = {
       hints: ['set(...) first, then & - |', 'len(a | b) counts different people.'], why: 'No loop and no "have I seen it" list.',
     }),
     idea('Editing a dict', 'Read, change, merge.', {
-      lang: 'py', code: 'd["new"] = 1            # add or overwrite\nd.update({"x": 2})      # merge in place\nd | other               # merged copy\nd.pop("x", None)        # remove, no error\nd.popitem()             # remove the last pair\nfor k, v in d.items():\n"x" in d                # looks at keys',
+      lang: 'py', code: 'd = {"a": 1, "old": 2}\nd["new"] = 1            # add or overwrite\nd.update({"x": 5})      # merge in place\nd | {"a": 9}            # merged copy, d stays the same\nd.pop("gone", 0)        # missing: gives 0, no error\nd.popitem()             # takes out the last pair\n"a" in d                # looks at keys\nfor k, v in d.items():\n    print(k, v)\nd["gone"]               # KeyError',
       why: 'pop with a default never fails.', alt: 'R named list: x$new <- 1, x$old <- NULL removes it, names(x) gives the keys.', hood: 'Since Python 3.7, dicts keep the order in which you added keys.',
     }),
     code('collections-c3', 'py', 'Build `settings`: start from `defaults`, overwrite with `user`, and drop every key whose value is None. Leave `defaults` unchanged.', {
@@ -99,11 +99,14 @@ export const scope: Lesson = {
   id: 'scope', title: 'Arguments and scope', blurb: '*args, keywords, closures, map and reduce', lang: 'py',
   steps: [
     idea('By position or by name', 'Positional first, then keywords. Names make calls readable.', {
-      lang: 'py', code: 'def plot(x, y, *rest, color="blue", **extra):\n    """Draw y against x.\n\n    Returns the number of points.\n    """\n\nplot(a, b, color="red")\nargs = [a, b]; plot(*args)\nopts = {"color": "red"}; plot(a, b, **opts)',
+      lang: 'py', code: 'def plot(x, y, *rest, color="blue", **extra):\n    """Draw y against x."""\n    print(x, y, rest, color, extra)\n\nplot(1, 2)\nplot(1, 2, 3, 4, color="red", size=5)\nargs = [1, 2, 3]\nplot(*args)                  # unpack a list\nopts = {"color": "red"}\nplot(1, 2, **opts)           # unpack a dict\nplot.__doc__',
       why: '* collects extra values in a tuple, ** collects named extras in a dict.', alt: 'R: ... collects everything extra and passes it on.',
       hood: 'Type hints such as x: list[float] are notes for people and editors. Python does not enforce them. The docstring shows up in help(plot).',
     }),
     predict('scope-p1', 'py', 'What does this print?', 'n = 1\ndef f():\n    n = 5\nf()\nprint(n)', ['5', '1', 'Error'], 1, 'Assigning inside a function makes a new local name. The outer n is not touched. The same is true in R with <-.'),
+        idea('Where does a name live?', 'Python looks in four places: local, enclosing, global, built-in.', {
+          lang: 'py', code: 'n = 1\ndef look():\n    m = 2\n    print("local:", locals(), " n is global:", "n" in globals())\n\nlook()\nm                  # NameError: m only lived inside look\n\ndef bump():\n    global n\n    n = n + 1\n\nbump()             # changes n outside\ndef broken():\n    print(n)\n    n = 5\n\nbroken()           # UnboundLocalError: n = 5 makes n local everywhere in here', why: 'It explains errors that look impossible, such as a name that exists and still cannot be read.', alt: 'Hand values in as arguments and give them back with return. Then you never need global.', hood: 'R: ls() lists the names in your session. Reading outside names works in both languages. Assigning outside needs global in Python and <<- in R.',
+        }),
     code('scope-c1', 'py', 'Write `spread(*nums, digits=1)`. It returns **two** values: the mean and the range (max - min), both rounded. Then unpack the result for 3, 4, 8.5 into `avg` and `gap`.', {
       start: 'def spread(*nums, digits=1):\n    \n\navg, gap = ', sol: 'def spread(*nums, digits=1):\n    return round(sum(nums) / len(nums), digits), round(max(nums) - min(nums), digits)\n\navg, gap = spread(3, 4, 8.5)', tests: ['(avg, gap)', 'spread(1, 2, 2, digits=3)'],
       walk: ['`*nums` collects all values into a tuple.', '`digits` comes after it, so it can only be given by name.', '`return a, b` really returns one tuple.', '`avg, gap = ...` unpacks it.'],
@@ -111,7 +114,7 @@ export const scope: Lesson = {
       hints: ['return first, second gives a tuple.', 'nums is already a tuple, so sum, max and len work.'], why: 'One return, two names. Clear for the reader.',
     }),
     idea('Functions that make functions', 'The inner function remembers the values around it. That is a closure.', {
-      lang: 'py', code: 'def times(k):\n    def inner(x):\n        return x * k\n    return inner\n\ndouble = times(2)\ndouble(5)      # 10',
+      lang: 'py', code: 'def times(k):\n    def inner(x):\n        return x * k\n    return inner\n\ndouble = times(2)\ndouble(5)      # 10, inner still knows k\ntimes(10)(5)   # 50',
       why: 'You can prepare a function once and hand it to sorted, map or apply.', alt: 'A lambda for one-liners: lambda x: x * k.',
       hood: 'Name lookup order: local, enclosing, global, built-in. nonlocal or global let you assign to outer names. In R that is <<-. Avoid both when you can.',
     }),
@@ -122,7 +125,7 @@ export const scope: Lesson = {
       hints: ['An inner function has to change n outside itself.', 'nonlocal n'], why: 'State without a global variable.',
     }),
     idea('Functional style', 'Small functions without side effects, chained together.', {
-      lang: 'py', code: 'list(map(str.upper, words))\nlist(filter(None, words))         # drop empty ones\nfrom functools import reduce\nreduce(lambda a, b: a * b, nums)  # fold into one value',
+      lang: 'py', code: 'words = ["tea", "", "mate"]\nnums = [2, 3, 4]\nlist(map(str.upper, words))\nlist(filter(None, words))         # drop empty ones\nfrom functools import reduce\nreduce(lambda a, b: a * b, nums)  # fold into one value',
       why: 'A function that only depends on its input is easy to test.', alt: 'Comprehensions are usually clearer than map and filter.', hood: 'R: purrr::map(), keep(), reduce(), or base sapply(), Filter(), Reduce().',
     }),
     code('scope-c3', 'py', 'Write `compose(*fs)`: it returns one function that applies all of them from left to right. compose(strip, lower)("  Hi ") is "hi". With no functions, it returns the input.', {
@@ -144,7 +147,7 @@ export const rtypes: Lesson = {
   id: 'rtypes', title: 'Types and matrices', blurb: 'typeof, NULL, Inf, matrix, apply', lang: 'r',
   steps: [
     idea('Four basic types', 'From strict to loose: logical, integer, double, character.', {
-      lang: 'r', code: 'typeof(TRUE); typeof(2L); typeof(2); typeof("a")\nclass(Sys.Date())     # "Date": how R treats it\nas.integer("7"); is.numeric(2L)\n1 / 0      # Inf\n0 / 0      # NaN, not a number\nNULL       # nothing at all, length 0\nNA         # a value we do not know',
+      lang: 'r', code: 'typeof(TRUE); typeof(2L); typeof(2); typeof("a")\ntypeof(2i)            # "complex", rare\nclass(Sys.Date())     # "Date": how R treats it\nas.integer("7"); is.numeric(2L)\n1 / 0      # Inf\n0 / 0      # NaN, not a number\nlength(NULL)   # nothing at all\nlength(NA)     # one value we do not know',
       why: 'typeof is how it is stored. class decides how functions treat it.', alt: 'Python: type(x). None is the closest thing to NULL.',
       hood: 'NULL disappears inside c(): c(1, NULL, 2) has length 2. NA stays: c(1, NA, 2) has length 3.',
     }),
@@ -187,7 +190,7 @@ export const robust: Lesson = {
   id: 'robust', title: 'Functions you can trust', blurb: 'stopifnot, tryCatch, defaults, scope', lang: 'r',
   steps: [
     idea('Say it early and clearly', 'Message informs, warning alerts, stop ends.', {
-      lang: 'r', code: 'f <- function(x, digits = 2) {\n  stopifnot(is.numeric(x), digits >= 0)\n  if (anyNA(x)) warning("missing values ignored")\n  round(mean(x, na.rm = TRUE), digits)   # last value is returned\n}\n\ntryCatch(f("a"),\n  error = function(e) NA,\n  finally = message("done"))',
+      lang: 'r', code: 'f <- function(x, digits = 2) {\n  stopifnot(is.numeric(x), digits >= 0)\n  if (anyNA(x)) warning("missing values ignored")\n  round(mean(x, na.rm = TRUE), digits)   # last value is returned\n}\nf(c(1, NA, 4))       # warning, but still a result\nf("a")               # error, no result\n\ntryCatch(f("a"),\n  error = function(e) NA,\n  finally = message("done"))',
       why: 'A wrong input should fail at the door, not ten steps later.', alt: 'Python: raise, warnings.warn, try / except / finally. For progress notes: the logging module.',
       hood: 'R returns the last value by itself. Use return() only to leave early.',
     }),
@@ -204,8 +207,11 @@ export const robust: Lesson = {
       ask: [['What does log(-5) return without tryCatch?', ['NaN and a warning', 'An error'], 0, 'The code would go on with NaN. Whether that is fine is your decision.'], ['Which purrr helper does nearly the same?', ['possibly(log, otherwise = NA)', 'map_lgl(log)'], 0, 'possibly catches errors. Warnings still get through.']],
       hints: ['tryCatch(log(x), error = function(e) NA, ...)', 'Add warning = function(w) NA.'], why: 'One bad item should not stop the other 999.',
     }),
+        idea('Open a function up', 'Every R function has three parts: arguments, body and environment.', {
+          lang: 'r', code: '#\' Mean, rounded\n#\' @param x a numeric vector\n#\' @return one number\nf <- function(x, digits = 2) round(mean(x), digits)\n\nnames(formals(f))   # 1. arguments\nbody(f)             # 2. body\nenvironment(f)      # 3. where it looks for names\nf                   # no brackets: shows the code\nf(c(1, 2.25), d = 1)     # half a name works. Do not rely on it', why: 'Type a name without brackets to read how any function works.', alt: 'Python: f.__doc__ for the help text, inspect.signature for the arguments.', hood: 'The #\' lines are roxygen comments. In a package they become the help page. Python uses a docstring.',
+        }),
     idea('Scope and the pipe placeholder', 'Functions look outside for names they do not know. But they assign inside.', {
-      lang: 'r', code: 'k <- 10\nf <- function(x) x * k     # finds k outside\nx <<- 5                     # assigns outside, avoid\n\n# data is not the first argument? use _ with a name\npets |> lm(kg ~ age, data = _)\n\n`+`(2, 3)     # operators are functions\nReduce(`+`, 1:4, accumulate = TRUE)',
+      lang: 'r', code: 'k <- 10\nf <- function(x) x * k     # finds k outside\nf(2)\n\ncount <- 0\nbump <- function() count <<- count + 1\nbump()                      # changes count outside: avoid\n\n# data is not the first argument? use _ with a name\npets <- data.frame(kg = c(4, 30, 12), age = c(2, 7, 4))\npets |> lm(kg ~ age, data = _)\n\n`+`(2, 3)     # operators are functions\nReduce(`+`, 1:4, accumulate = TRUE)',
       why: 'Pass everything in as an argument. Then the function also works in another file.', alt: 'magrittr\'s %>% uses a dot: pets %>% lm(kg ~ age, data = .)',
       hood: 'The native pipe needs brackets after the function: x |> mean(), not x |> mean.',
     }),
@@ -231,7 +237,7 @@ export const stringr2: Lesson = {
   id: 'stringr2', title: 'Cut, pad and combine', blurb: 'str_sub, str_match, unite, dates', lang: 'r',
   steps: [
     idea('By position or by pattern', 'Count characters, or describe what you want.', {
-      lang: 'r', code: 'str_length("abc")                  # 3, length() would say 1\nstr_sub("2026-11", 1, 4)           # "2026"; -2, -1 for the last two\nstr_pad("7", 3, pad = "0")         # "007"\nstr_split_1("a;b;c", ";")          # one text to a vector\nstr_c("a", 1:3, sep = "_")         # paste() in base R\nstr_flatten(c("a", "b"), ", ")     # vector to one text\nstr_match("Ana: 34", "(\\\\w+): (\\\\d+)")   # whole match + groups',
+      lang: 'r', code: 'str_length("abc")                  # 3, length() would say 1\nstr_sub("2026-11", 1, 4)           # "2026"; -2, -1 for the last two\nstr_pad("7", 3, pad = "0")         # "007"\nstr_trunc("a long title", 8)       # cut with dots\nstr_split_1("a;b;c", ";")          # one text to a vector\nstr_c("a", 1:3, sep = "_")         # paste() in base R\nstr_flatten(c("a", "b"), ", ")     # vector to one text\nstr_match("Ana: 34", "(\\\\w+): (\\\\d+)")   # whole match + groups', data: 'library(stringr)',
       why: 'Pad ids with zeros and they sort properly: "02" comes before "10".', alt: 'Python: s[:4], "7".zfill(3), s.split(";"), ", ".join(xs), re.search(...).groups().',
       hood: 'str_match gives a matrix: column 1 is the whole match, column 2 the first bracket. Base R: nchar, substr, paste, sprintf, gsub, grepl.',
     }),
@@ -243,7 +249,7 @@ export const stringr2: Lesson = {
       hints: ['str_pad(n, 3, pad = "0")', 'str_sub(id, -3) takes the last three.'], why: 'Fixed width makes ids easy to sort and to cut.',
     }),
     idea('Groups in the replacement', 'A backreference brings a group back: \\1 is the first bracket.', {
-      lang: 'r', code: 'str_replace(d, "(\\\\d+)/(\\\\d+)/(\\\\d+)", "\\\\3-\\\\2-\\\\1")\nstr_subset(words, "(.)\\\\1")       # a doubled letter\nstr_view(words, "ch")             # show matches while you build a pattern\nstr_locate("banana", "an")       # start 2, end 3\nr"(\\d+\\.\\d+)"                     # raw text: no double backslashes',
+      lang: 'r', code: 'str_replace("03/11/2026", "(\\\\d+)/(\\\\d+)/(\\\\d+)", "\\\\3-\\\\2-\\\\1")\nstr_subset(c("teacher", "ball", "sun"), "(.)\\\\1")   # a doubled letter\nstr_view(c("teacher", "ball", "chat"), "ch")   # shows the match\nstr_locate("banana", "an")       # start 2, end 3\nstr_locate_all("banana", "an")   # all of them\nstr_extract("Ana: 34", "(\\\\w+): (\\\\d+)", group = 2)\nstr_detect("v1.2", r"(\\d\\.\\d)")  # raw text: no double backslashes', data: 'library(stringr)',
       why: 'You can rearrange text without cutting it apart first.', alt: 'Python: re.sub(r"(\\d+)/(\\d+)", r"\\2-\\1", s).', hood: 'In a normal R text, "\\\\d" is written with two backslashes because the text itself uses up one.',
     }),
     code('stringr2-c2', 'r', 'Names look like "Curie, Marie". Turn them into "Marie Curie" in `out`. Then keep in `dbl` those of `out` with a doubled letter, such as "nn".', {
@@ -253,7 +259,7 @@ export const stringr2: Lesson = {
       hints: ['Two groups around a comma and a space.', 'In the replacement, "\\\\2 \\\\1".'], why: 'Remember with brackets, write back with numbers.',
     }),
     idea('Text helpers in a table', 'Join columns, fill in missing combinations, read dates.', {
-      lang: 'r', code: 'unite(df, "code", land, year, sep = "-")\nseparate_wider_position(df, code, c(land = 2, nr = 3))\nseparate_wider_regex(df, x, c(name = "\\\\w+", ": ", age = "\\\\d+"))\ncomplete(df, shop, day, fill = list(n = 0))\nreplace_na(list(note = "none"))\nlubridate::dmy("03/11/2026"); ymd("2026-11-03")',
+      lang: 'r', code: 'unite(tibble(land = "LU", year = 2026), "code", land, year, sep = "-")\nseparate_wider_position(tibble(code = "LU042"), code, c(land = 2, nr = 3))\nseparate_wider_regex(tibble(x = "Ana: 34"), x, c(name = "\\\\w+", ": ", age = "\\\\d+"))\n\nsales <- tibble(shop = c("A", "A", "B"), day = c(1, 2, 1), n = c(3, 5, 2))\ncomplete(sales, shop, day, fill = list(n = 0))   # every pair\nreplace_na(tibble(note = c("ok", NA)), list(note = "none"))\nlubridate::dmy("03/11/2026")', data: 'library(tidyr)',
       why: 'complete() makes hidden gaps visible: a day without sales gets a row with 0.', alt: 'mutate(code = str_c(land, "-", year)) instead of unite.', hood: 'dmy, mdy, ymd: the letters say the order. They accept many separators.',
     }),
     code('stringr2-c3', 'r', 'In `log`, make `day` a real date, add a row with n = 0 for each missing shop and day combination, and sort by shop, then day. Store in `out`.', {
@@ -278,7 +284,7 @@ export const chem: Lesson = {
   id: 'chem', title: 'Molecules as text', blurb: 'SMILES, formulas, regex and pandas', lang: 'py',
   steps: [
     idea('SMILES: a molecule in one line', 'Walk along the atoms and write down what you see.', {
-      lang: 'py', code: '"CCO"                        # ethanol, hydrogens are left out\n"C=C", "C#N"                 # double bond, triple bond\n"CC(=O)O"                    # brackets: a branch. Acetic acid\n"c1ccccc1"                   # small letters: aromatic ring, 1 opens and closes\n"C[C@H](N)C(=O)O"            # @: direction in space\n"[Na+].[Cl-]"                # dot: separate parts, as in a salt',
+      lang: 'py', code: '"CCO"                        # ethanol, hydrogens are left out\n"C=C", "C#N"                 # double bond, triple bond\n"CC(=O)O"                    # brackets: a branch. Acetic acid\n"c1ccccc1"                   # small letters: aromatic ring, 1 opens and closes\n"C[C@H](N)C(=O)O"            # @: direction in space\nsalt = "[Na+].[Cl-]"         # dot: separate parts, as in a salt\nsalt.split(".")',
       why: 'Text is easy to store, search and compare. So chemistry becomes string work.', alt: 'InChI is stricter. RDKit is the Python package for real chemistry.',
       hood: 'One molecule can have many valid SMILES. Programs agree on one by making it "canonical". Plain versions leave out the 3D marks.',
     }),
@@ -330,6 +336,9 @@ export const markdown: Lesson = {
       hood: 'echo: false hides the code, eval: false does not run it, include: false runs it and shows nothing.',
     }),
     predict('markdown-p2', 'r', 'The chunk loads packages. It should run, but show neither code nor output. Which option?', '', ['echo: false', 'eval: false', 'include: false'], 2, 'echo: false would still show messages. eval: false would not load anything.'),
+        idea('R and Python in one document', 'The reticulate package carries values between the two languages.', {
+          lang: 'r', code: '# ```{r}\n# library(reticulate)\n# x <- c(1, 2, 3)\n# ```\n#\n# ```{python}\n# y = [v * 2 for v in r.x]     # r.  reads from R\n# ```\n#\n# ```{r}\n# mean(py$y)                   # py$ reads from Python\n# ```\n#\n# ---\n# format:\n#   html: default      no extra software\n#   revealjs: default  slides\n#   pdf: default       needs LaTeX\n#   docx: default\n# ---', why: 'Compute in NumPy, plot in ggplot2. The NumPy exercise of the course works this way.', alt: 'Python only: Quarto uses Jupyter to run the chunks. With R chunks it uses knitr.', hood: 'Vectors become lists, data frames become pandas tables, and back again. The look of citations comes from a .csl file.', still: true,
+        }),
     idea('Citations', 'Keep references in a .bib file and cite by key.', {
       lang: 'r', code: '# ---\n# bibliography: refs.bib\n# ---\n# Tidy data has three rules [@wickham2014].\n#\n# refs.bib:\n# @article{wickham2014,\n#   title = {Tidy Data}, author = {Wickham, Hadley},\n#   journal = {Journal of Statistical Software}, year = {2014}\n# }',
       why: 'The reference list builds itself and only holds what you cite.', alt: 'Zotero can fill the .bib file for you.', hood: '[@key] puts it in brackets. @key alone puts the name in the sentence.',
@@ -352,18 +361,24 @@ export const workspace: Lesson = {
       code: '# penguins/\n#   data/        raw files, never edit by hand\n#   R/ or src/   functions\n#   output/      can be deleted and rebuilt\n#   report.qmd\n#   README.md    what is this, how do I run it?\n#   .gitignore',
       why: 'Move the folder to another laptop and it still works.', alt: 'setwd() and os.chdir() tie the script to your computer.', hood: 'Positron has an editor, a console, a variables pane and a plots pane. Start fresh often: an empty session shows what your script forgot.',
     }),
+        idea('Positron: four areas', 'A folder is the project. Open the folder, and all paths start there.', {
+          code: '# Left      Explorer, Search, Source Control, Packages\n# Centre    the editor, usually your .qmd\n# Bottom    Console (R or Python), Terminal\n# Right     Variables, Session, History, Plots\n#\n# Ctrl+Shift+P    Command Palette: every command by name\n# Ctrl+Enter      run this line\n# Ctrl+Shift+M    the pipe |>\n# Ctrl+Shift+I    a new chunk', why: 'No .Rproj file is needed. Positron starts with an empty session and never saves .RData, so old objects cannot hide a mistake.', alt: 'Cleaning up with rm(list = ls()) is no restart: packages and options stay loaded. Restart the session instead.', hood: 'The Console talks to R or Python. The Terminal talks to your computer: git, quarto and uv go there.', still: true,
+        }),
     predict('workspace-p1', 'py', 'Which comment helps the most?', '', ['# add 1 to i', '# Sensor 3 was broken in May, so we drop it', '# loop'], 1, 'The code already says what it does. A comment should say why.'),
     idea('Code that people can read', 'Good names save comments.', {
       code: '# x2, tmp, data_final_v3     what is this?\n# mean_mass_kg               says what and in which unit\n# is_adult                   sounds like yes or no\n# drop_missing()             functions are verbs\n\n# Copied it three times? Write a function.',
       why: 'You read code far more often than you write it. Mostly your own, in three months.', alt: 'Let a formatter fix the spacing: air for R, ruff for Python.', hood: 'Both languages like snake_case. Python uses CamelCase for classes, R does not care.',
     }),
     predict('workspace-p2', 'py', 'What does the 3-2-1 rule say?', '', ['3 copies, 2 kinds of storage, 1 somewhere else', '3 backups per day', '3 people, 2 laptops, 1 server'], 0, 'One copy in another place survives fire and theft. And a backup you have never restored is only a hope.'),
-    predict('workspace-p3', 'py', 'Is a synced folder (OneDrive, Dropbox) a real backup?', '', ['Yes', 'No, deleted or broken files are synced too'], 1, 'Version history helps, but it ends after some time. Git is for code, not for big or private data.'),
+    predict('workspace-p3', 'py', 'Is a synced folder (OneDrive, Dropbox) enough as your only backup?', '', ['Yes', 'No, a deleted file is deleted everywhere'], 1, 'It is a good copy in another place. But add one more on a second medium, such as an external disk. Keep code in Git as well.'),
     idea('Stuck? Three steps', 'Read, reproduce, reduce.', {
       code: '# 1. Read the whole error. Last line in Python, first in R.\n# 2. Make it happen again in a fresh session.\n# 3. Cut away code until only the bug is left.\n#\n# Then explain it to a rubber duck, line by line.\n# Still stuck? Ask with: the small example, the error,\n# what you expected, your versions (sessionInfo()).',
       why: 'Half of all questions solve themselves while you write the example.', alt: '?function in R, help(function) in Python. breakpoint() and browser() stop in the middle of a running function.', hood: 'In R, the reprex package turns your example into something you can paste anywhere.',
     }),
-    predict('workspace-p4', 'py', 'An AI assistant gives you this to find duplicates. What is wrong?', 'def has_duplicates(xs):\n    for x in xs:\n        if xs.count(x) > 1:\n            return True\n    return False', ['It gives wrong answers', 'It is O(n²): very slow on long lists', 'Nothing'], 1, 'It is right, but count reads the whole list each time. len(set(xs)) != len(xs) does it in one pass. Understand it before you use it.'),
+    predict('workspace-p4', 'py', 'An AI assistant gives you this to find duplicates. What is wrong?', 'def has_duplicates(xs):\n    return len(set(xs)) < len(xs)\n\nhas_duplicates(["a", "b", "a"])\nhas_duplicates([{"a": 1}, {"a": 1}])', ['Error for a list of dicts', 'It changes the list', 'Nothing, it always works'], 0, 'A set only takes items that cannot change. Dicts and lists raise a TypeError. Then collect what you have seen in a list instead. R has the same kind of trap: duplicated() on a list looks at the values, not at the names. Always try odd input.'),
+        idea('Search first, then ask the oracle', 'Define the problem. Try it yourself. Only then ask someone who knows.', {
+          code: '# pandas read_csv -excel                    leave a word out\n# site:stackoverflow.com r dplyr mutate     one website only\n#\n# Good: key words, the language, the package,\n#       the core of the error message\n# Bad:  your folder names, full sentences', why: 'Course rule: solve the exercises without generative AI, from the lecture material. In projects, outside help is fine if you add the link or prompt as a comment.', alt: 'Official help pages first. Old R answers on forums are often out of date.', hood: 'AI answers sound sure, also when they are wrong. Test them with odd input: empty, missing, doubles.', still: true,
+        }),
   ],
   cards: [
     card('workspace-k1', 'What is the 3-2-1 rule?', '3 copies of your data, on 2 kinds of storage, 1 of them in another place'),
@@ -371,19 +386,23 @@ export const workspace: Lesson = {
     card('workspace-k3', 'What should a comment say?', 'Why, not what'),
     oral('workspace-k4', 'How can you use an AI assistant and still learn?', 'Try it yourself first. Then ask for a hint or an explanation, not the solution. Run and test what you get, rewrite it from memory, and say where you used it.'),
     oral('workspace-k5', 'Show me how you find a bug.', 'I read the error, reproduce it in a fresh session, and cut the code down until only the bug is left. Then I print the values and types, change one thing at a time, and add a check so it cannot come back.'),
-  ],
+        card('workspace-k9', 'What is CRISP-DM?', 'The most used plan for data science projects: understand the goal and the data, prepare the data, model, evaluate, deploy. You go round it several times, not once.'),
+      ],
 }
 
 export const packages: Lesson = {
   id: 'packages', title: 'Packages', blurb: 'CRAN, Bioconductor, pip, conda, uv', lang: 'r',
   steps: [
     idea('Where packages live', 'A package is code, help pages and a list of what it needs.', {
-      lang: 'r', code: 'install.packages("dplyr")                  # CRAN\nBiocManager::install("DESeq2")            # Bioconductor, biology\npak::pak("tidyverse/dplyr")               # GitHub; pak handles all three\npak::pkg_deps_tree("dplyr")               # what it needs\n\n# Python, terminal\n# pip install pandas         from PyPI\n# conda install pandas       also non-Python software\n# uv add pandas              writes it into your project',
+      lang: 'r', code: 'install.packages("dplyr")                  # CRAN\nBiocManager::install("DESeq2")            # Bioconductor, biology\npak::pak("tidyverse/dplyr")               # GitHub; pak handles all three\npak::pkg_deps_tree("dplyr")               # what it needs\n\n# Python, terminal\n# pip install pandas         from PyPI\n# conda install pandas       also non-Python software\n# uv add pandas              writes it into your project', still: true,
       why: 'CRAN checks every package. GitHub does not, but it is newer.', alt: 'pixi and conda can manage R, Python and system tools together.', hood: 'DESCRIPTION is the fact sheet of an R package, pyproject.toml that of a Python one. Some packages also need system libraries.',
     }),
     predict('packages-p1', 'r', 'After library(dplyr) and then library(MASS), select() suddenly fails. Why?', '', ['MASS also has a select(), and it was loaded last', 'dplyr was unloaded', 'A typo'], 0, 'The last one loaded wins. Write dplyr::select(), or use the conflicted package.'),
+        idea('The words, and version numbers', 'Five words the examiner may ask for.', {
+          lang: 'r', code: '# module       one .py file\n# package      a folder of modules, the thing you install\n# library      R: the folder where packages live\n# dependency   a package that another package needs\n# namespace    the names a package brings: dplyr::filter, np.mean\n#\n# version 2.4.1\n#         2      major: may break your code\n#           4    minor: new functions\n#             1  patch: bug fixes\n#\n# pip install scikit-learn     the name to install ...\n# import sklearn               ... is not always the name to import', why: 'library("dplyr") in R takes a package out of the library. The package is not the library.', alt: 'Development versions: remotes::install_github or pak in R, pip install git+https://... in Python.', hood: 'Fast packages wrap compiled code, such as C. CRAN and PyPI often hold a ready-made build (a binary or wheel). Otherwise your computer has to compile it.', still: true,
+        }),
     idea('Importing in Python', 'Keep the module name, so you can see where a function comes from.', {
-      lang: 'py', code: 'import numpy as np              # usual short name\nfrom collections import Counter  # one thing\nfrom math import *               # avoid: hides where names come from\n\nnp.sum(x)    # NumPy\'s\nsum(x)       # Python\'s own\ndir(np); help(np.sum)',
+      lang: 'py', code: 'import numpy as np              # usual short name\nfrom collections import Counter  # one thing\nfrom math import sqrt           # now without a prefix\nsqrt(16)\n\nm = [[1, 2], [3, 4]]\nnp.sum(m)     # NumPy\'s: 10\nsum(m)        # Python\'s own: TypeError, it adds lists\nlen(dir(np))  # how many names NumPy brings\nimport sklearnn   # ModuleNotFoundError: typo, or not installed',
       why: 'Conflicts are rare in Python, because names stay behind their module.', alt: 'R loads all names at once with library(). pkg::fun() is the explicit way.', hood: 'An import runs the module once. After that Python uses the copy in memory.',
     }),
     predict('packages-p2', 'r', 'Your project needs pandas 3, another one pandas 2. What do you do?', '', ['Install both globally', 'One virtual environment per project', 'Always use the older one'], 1, 'uv creates a .venv for each project. uv.lock remembers the exact versions. In R, renv does that job.'),
@@ -395,5 +414,6 @@ export const packages: Lesson = {
     card('packages-k2', 'Python: pip vs uv vs conda', 'pip installs. uv does it faster and also manages project, versions and Python. conda can also install non-Python software.'),
     card('packages-k3', 'R: two packages have the same function. What now?', 'package::function(), or the conflicted package'),
     oral('packages-k4', 'Why does each project need its own environment?', 'Projects need different versions. Separate environments do not disturb each other, and a lock file lets others rebuild exactly the same one.'),
-  ],
+        card('packages-k9', 'Version 2.4.1: what do the numbers say?', 'major.minor.patch. A new major may break your code, a minor adds functions, a patch fixes bugs.'),
+      ],
 }

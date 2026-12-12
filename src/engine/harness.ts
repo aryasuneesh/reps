@@ -105,6 +105,57 @@ def _run(setup, code, solution, tests):
             except BaseException as e: ok = False; g = f"{type(e).__name__}: {e}"
         res["results"].append({"t": t, "ok": ok, "got": g, "want": _short(want)})
     return res
+
+# Demo: one row per statement, with what it shows and which names it changed.
+def _seen(v):
+    return not (callable(v) or type(v).__name__ in ("module", "generator", "Generator"))
+
+def _note(name, v, ns):
+    """How v hangs together with other names. This is where most Python surprises come from."""
+    for n, o in ns.items():
+        if n == name or n.startswith("_") or not _seen(o): continue
+        kind = type(v).__name__
+        if o is v and kind in ("list", "dict", "set", "ndarray", "DataFrame", "Series"): return f"same object as {n}"
+        if kind == "ndarray" and type(o).__name__ == "ndarray" and sys.modules["numpy"].shares_memory(o, v): return f"shares memory with {n}"
+        if kind == "list" and isinstance(o, list) and any(x is y for x in v for y in o if isinstance(x, (list, dict, set))): return f"shares inner items with {n}"
+        if kind == "list" and any(x is o for x in v if isinstance(x, (list, dict, set))): return f"holds the same object as {n}"
+    return ""
+
+def _sig(v):
+    return v.tobytes() if type(v).__name__ == "ndarray" else _short(v, 4000)
+
+def _demo(setup, code):
+    res = {"out": "", "error": None, "results": [], "figs": [], "rows": []}
+    if "matplotlib" in setup + code:
+        import matplotlib; matplotlib.use("AGG")
+    ns = {"__name__": "__main__"}
+    try:
+        with contextlib.redirect_stdout(io.StringIO()): exec(compile(setup, "<data>", "exec"), ns)
+        body = ast.parse(code, "<your code>").body
+    except BaseException as e:
+        res["error"] = _err(e); return res
+    for node in body:
+        old = {k: _sig(v) for k, v in ns.items() if not k.startswith("_") and _seen(v)}
+        buf = io.StringIO(); err = ""
+        try:
+            with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+                if isinstance(node, ast.Expr):
+                    v = eval(compile(ast.Expression(node.value), "<your code>", "eval"), ns)
+                    if v is not None and not type(v).__module__.startswith("matplotlib"):
+                        print(v if type(v).__module__.startswith(("pandas", "numpy")) and not isinstance(v, (float, int)) else repr(v))
+                else: exec(compile(ast.Module([node], []), "<your code>", "exec"), ns)
+        except BaseException as e: x = _err(e); err = x["type"] + ": " + x["msg"]
+        vars = [{"n": k, "v": _short(v, 900), "note": _note(k, v, ns), "old": k in old} for k, v in ns.items()
+                if not k.startswith("_") and _seen(v) and old.get(k) != _sig(v)]
+        # A second name for the same value is news too, even when the value itself did not change.
+        if isinstance(node, (ast.Assign, ast.AnnAssign)):
+            for t in ast.walk(node):
+                if isinstance(t, ast.Name) and isinstance(t.ctx, ast.Store) and t.id in ns and _seen(ns[t.id]) and not any(x["n"] == t.id for x in vars):
+                    vars.append({"n": t.id, "v": _short(ns[t.id], 900), "note": _note(t.id, ns[t.id], ns), "old": t.id in old})
+        try: figs = _figs()
+        except Exception: figs = []
+        res["rows"].append({"from": min([node.lineno] + [d.lineno for d in getattr(node, "decorator_list", [])]), "to": node.end_lineno, "out": buf.getvalue().rstrip()[:4000], "err": err, "vars": vars, "figs": figs})
+    return res
 `
 
 export const R_HARNESS = String.raw`
@@ -150,6 +201,40 @@ export const R_HARNESS = String.raw`
     got <- tryCatch(list(v = quiet(mine)), error = function(err) conditionMessage(err))
     if (is.character(got)) res <- c(res, t, "no", paste("Error:", got), .show(want))
     else res <- c(res, t, if (.eq(got$v, want)) "ok" else "no", .show(got$v), .show(want))
+  }
+  res
+}
+# Demo: six fields per statement: first line, last line, output, error, changed names, drew a plot.
+.demo <- function(setup, code) {
+  e <- new.env(parent = globalenv())
+  quiet <- function(x) suppressMessages(x)
+  bad <- tryCatch({ quiet(suppressWarnings(eval(parse(text = setup), e))); exprs <- parse(text = code, keep.source = TRUE); NULL },
+    error = function(err) conditionMessage(err))
+  if (!is.null(bad)) return(c("ERR", bad))
+  ref <- attr(exprs, "srcref"); res <- character()
+  look <- function(v, n = 900) {
+    if (is.function(v)) return("a function")
+    if (inherits(v, "ggplot")) return("a plot, drawn when you print it")
+    if (inherits(v, "lm")) return("a model")
+    one <- is.atomic(v) && is.null(dim(v)) && is.null(names(v)) && !is.factor(v)
+    s <- paste(utils::capture.output(print(v)), collapse = "\n")
+    if (one && !grepl("\n", s)) s <- sub("^ *\\[1\\] ", "", s)
+    if (nchar(s) > n) paste0(substr(s, 1, n), " ...") else s
+  }
+  for (i in seq_along(exprs)) {
+    old <- mget(ls(e), envir = e); plot <- FALSE; err <- ""
+    out <- utils::capture.output(tryCatch(
+      withCallingHandlers({
+        v <- withVisible(eval(exprs[[i]], e))
+        if (v$visible) { if (inherits(v$value, "ggplot")) plot <- TRUE; print(v$value) }
+      }, warning = function(w) { cat("Warning:", conditionMessage(w), "\n"); invokeRestart("muffleWarning") },
+         message = function(m) { if (!inherits(m, "packageStartupMessage")) cat(sub("\n$", "", conditionMessage(m)), "\n", sep = ""); invokeRestart("muffleMessage") }),
+      error = function(x) err <<- paste("Error:", conditionMessage(x))))
+    now <- ls(e)
+    diff <- Filter(function(n) !is.function(e[[n]]) && !(n %in% names(old) && identical(old[[n]], e[[n]])), now)
+    vars <- paste(vapply(diff, function(n) paste(n, look(e[[n]]), n %in% names(old), sep = "␟"), ""), collapse = "␞")
+    r <- ref[[i]]
+    res <- c(res, r[1], r[3], substr(paste(out, collapse = "\n"), 1, 4000), err, vars, plot)
   }
   res
 }

@@ -16,7 +16,7 @@ export const ch5: Chapter = {
       id: 'arrays', title: 'Arrays', blurb: 'shape, dtype, masks, fancy indexing', lang: 'py',
       steps: [
         idea('One type, one block of memory', 'That is why NumPy is fast, and why maths works on the whole array.', {
-          lang: 'py', code: 'import numpy as np\na = np.arange(12).reshape(3, 4)\na.shape   # (3, 4)\na[1, 2]   # row 1, column 2\na[:, 0]   # first column\na[-1]     # last row\na > 5     # True / False for each cell',
+          lang: 'py', code: 'import numpy as np\na = np.arange(12).reshape(3, 4)\na.shape   # (3, 4)\na[1, 2]   # row 1, column 2\na[:, 0]   # first column\na[-1]     # last row\na > 5     # True / False for each cell\na[a > 5]  # the cells where it is True\nrow = a[0]\nrow[0] = 99    # a slice is a view: a changes too',
           why: 'A million numbers: a Python loop takes tens of milliseconds, NumPy well under one or two.', alt: 'A list when items have different types or the length keeps changing.',
           hood: 'A list stores addresses of objects all over memory. An array stores the raw numbers side by side.',
         }),
@@ -28,8 +28,11 @@ export const ch5: Chapter = {
           ask: [['Which one-liner does the same?', ['np.where(temps < 0, 0, temps)', 'temps.min(0)', 'temps[temps > 0]'], 0, 'where(condition, then, else) builds a new array. The last option would drop values.'], ['What does temps[[0, 2]] return?', ['Items 0 and 2', 'Items 0 to 2', 'Error'], 0, 'A list of positions is called fancy indexing. It always makes a copy.']],
         }),
         idea('Fancy indexing: pick rows with an array', 'Positions can repeat and come in any order.', {
-          lang: 'py', code: 'moves = np.array([[1, 0], [0, 1]])\npick = np.array([0, 0, 1])\nmoves[pick]            # 3 rows: right, right, up\n\nM = np.zeros((3, 3), dtype=bool)\nM[[0, 1], [2, 0]] = True   # sets (0,2) and (1,0)',
+          lang: 'py', code: 'moves = np.array([[1, 0], [0, 1]])\npick = np.array([0, 0, 1])\nmoves[pick]            # 3 rows: right, right, up\n\nM = np.zeros((3, 3), dtype=bool)\nM[[0, 1], [2, 0]] = True   # sets (0,2) and (1,0)', data: 'import numpy as np',
           why: 'Choosing 1,000 random rows takes one line.', alt: 'Slices when the rows are next to each other.', hood: 'Two index arrays are paired up: first with first, second with second.',
+        }),
+        idea('A picture is an array', 'Each pixel is a number from 0 (black) to 255 (white). Slicing is cropping.', {
+          lang: 'py', code: 'img = np.zeros((40, 60), dtype=np.uint8)\nimg[5:20, 5:30] = 200               # a light block, top left\nplt.imshow(img, cmap="gray")\nplt.imshow(img[:, ::-1], cmap="gray")   # mirror\nplt.imshow(255 - img, cmap="gray")      # negative\nimg.shape, img.flatten().shape      # 2D, and as one long row\nimg.max(), np.argwhere(img == 200)[0]   # brightest, first light pixel\nnp.histogram(img, bins=2)           # how many dark, how many light', data: 'import numpy as np\nimport matplotlib.pyplot as plt', why: 'You see right away what an index does.', alt: 'plt.imread reads a file into such an array. Colour pictures have a third axis: red, green, blue.', hood: 'Row 0 is at the top. So img[row, column] counts downwards first, then to the right.',
         }),
         code('arrays-c2', 'py', 'Using the dice numbers in `roll` (0 to 3), build `steps` with one row of `dirs` per roll. Then compute the walker\'s `path`: the running sum down the rows.', {
           setup: 'import numpy as np\ndirs = np.array([[1, 0], [-1, 0], [0, 1], [0, -1]])\nroll = np.array([0, 2, 2, 1, 3])', start: 'steps = \npath = ', sol: 'steps = dirs[roll]\npath = np.cumsum(steps, axis=0)', tests: ['steps', 'path'], ban: ['for '],
@@ -56,10 +59,10 @@ export const ch5: Chapter = {
       id: 'axis', title: 'Axis and broadcasting', blurb: 'which way does it squash?', lang: 'py',
       steps: [
         idea('The axis you name disappears', 'This one picture solves most NumPy confusion.', {
-          lang: 'py', scene: S.axis, code: 'a.mean(axis=0)   # one per column\na.mean(axis=1)   # one per row\na.mean()         # one number\na.mean(axis=1, keepdims=True)  # shape (3, 1)',
+          lang: 'py', scene: S.axis, code: 'a = np.arange(6).reshape(2, 3)\na.mean(axis=0)   # one per column\na.mean(axis=1)   # one per row\na.mean()         # one number\na.mean(axis=1, keepdims=True)  # shape (2, 1)', data: 'import numpy as np',
           why: 'Do not ask "rows or columns?". Ask "which length should vanish?".', alt: 'pandas uses the same numbers: df.mean(axis=0) is one value per column.', hood: 'Shape (3, 4): axis 0 has length 3, axis 1 has length 4.',
         }),
-        predict('axis-p1', 'py', 'a has shape (5, 2). What is the shape of the result?', 'a.max(axis=1)', ['(2,)', '(5,)', '(5, 2)'], 1, 'Axis 1 (length 2) vanishes. 5 is left: one maximum per row.'),
+        predict('axis-p1', 'py', 'a has shape (5, 2). What is the shape of the result?', 'a.max(axis=1)', ['(2,)', '(5,)', '(5, 2)'], 1, 'Axis 1 (length 2) vanishes. 5 is left: one maximum per row.', { data: 'import numpy as np\na = np.arange(10).reshape(5, 2)' }),
         code('axis-c1', 'py', '`marks` has one row per student and one column per test. Compute `per_student` (mean of each student) and `best_test` (position of the test with the highest mean).', {
           setup: 'import numpy as np\nmarks = np.array([[12, 15, 9], [10, 18, 11], [14, 16, 13]])', start: 'per_student = \nbest_test = ', sol: 'per_student = marks.mean(axis=1)\nbest_test = marks.mean(axis=0).argmax()', tests: ['per_student', 'int(best_test)'],
           hints: ['One per student means the tests vanish: axis=1.', 'argmax() gives the position of the highest value.'], why: 'max gives the value, argmax gives where it is.',
@@ -67,7 +70,7 @@ export const ch5: Chapter = {
           ask: [['How do you get the positions from best to worst?', ['np.argsort(means)[::-1]', 'np.sort(means)', 'means.argmax(3)'], 0, 'argsort goes upwards. [::-1] flips it.'], ['What does np.argsort return?', ['Sorted values', 'Positions that would sort the array'], 1, 'Like order() in R.']],
         }),
         idea('Broadcasting: stretch the small one', 'Compare shapes from the right. Each pair must be equal, or one of them 1.', {
-          lang: 'py', scene: S.broadcast, code: 'x - x.mean(axis=0)                    # (5,2) - (2,)  ok\nx - x.mean(axis=1)                    # (5,2) - (5,)  error\nx - x.mean(axis=1, keepdims=True)     # (5,2) - (5,1) ok\nsize[:, None] + size[None, :]         # all pairs',
+          lang: 'py', scene: S.broadcast, code: 'x = np.arange(10).reshape(5, 2)\nx - x.mean(axis=0)                    # (5,2) - (2,)  ok\nx - x.mean(axis=1)                    # (5,2) - (5,)  error\nx - x.mean(axis=1, keepdims=True)     # (5,2) - (5,1) ok\nsize = np.array([1, 2, 3])\nsize[:, None] + size[None, :]         # all pairs', data: 'import numpy as np',
           why: 'No loops and no repeated data.', alt: 'R recycles by position instead, without checking shapes. That can go wrong quietly.', hood: 'None adds an axis of length 1. So (5,) becomes (5, 1).',
         }),
         code('axis-c2', 'py', 'Standardise each column of `x`: subtract its mean, divide by its standard deviation. Store in `z`.', {
@@ -101,10 +104,13 @@ export const ch5: Chapter = {
       id: 'select', title: 'Pick rows and columns', blurb: 'loc, iloc, masks, assign', lang: 'py',
       steps: [
         idea('Filtering is a mask', 'One True or False per row. Then keep the True ones.', {
-          lang: 'py', scene: S.filterRows, code: 'df[df["age"] > 30]\ndf[(df["age"] > 30) & (df["city"] == "Lux")]\ndf[df["city"].isin(["Lux", "Metz"])]\ndf.query("age > 30 and city == \'Lux\'")',
+          lang: 'py', scene: S.filterRows, code: 'df\ndf["age"] > 30                # the mask\ndf[df["age"] > 30]\ndf[(df["age"] > 30) & (df["city"] == "Lux")]\ndf[df["city"].isin(["Lux", "Metz"])]\ndf.query("age > 30 and city == \'Lux\'")\ndf[df["age"] > 30 and df["city"] == "Lux"]   # ValueError: use & here', data: 'import pandas as pd\ndf = pd.DataFrame({"name": ["Ana", "Ben", "Cleo"], "age": [31, 25, 48], "city": ["Lux", "Metz", "Trier"]})',
           why: 'Brackets are required, because & runs before > in Python.', alt: 'query() is easier to read for long conditions. In dplyr: filter(age > 30, city == "Lux").', hood: '& works row by row. "and" wants a single True or False, so it raises an error on a column.',
         }),
-        predict('select-p1', 'py', 'You want people over 30 in Lux. What happens?', 'df[df["age"] > 30 & df["city"] == "Lux"]', ['It works', 'Error', 'Only the first condition counts'], 1, 'Python reads 30 & df["city"] first, which makes no sense. This was question 4 in your level quiz. Brackets around each condition fix it.'),
+        idea('Verbs in a chain', 'Each method returns a new table. So you can put the next one behind it.', {
+          lang: 'py', code: '(df.assign(total=lambda d: d["qty"] * d["price"])\n   .query("total > 5")\n   .sort_values("total", ascending=False)\n   .head(2))\ndf.drop(columns="price")        # a new table, df is unchanged\nprint(df.sort_values("qty", inplace=True))   # None: inplace gives nothing back\n\nqty = df["qty"].to_numpy()\nqty[0] = 99                     # ValueError: a read-only view in pandas 3\nqty = df["qty"].to_numpy(copy=True)\nqty[0] = 99                     # your own copy', data: 'import pandas as pd\ndf = pd.DataFrame({"item": ["tea", "oats", "mate"], "qty": [3, 1, 2], "price": [2, 3, 5]})', why: 'It reads from top to bottom, like a pipe in R.', alt: 'pipe puts your own function into the chain: df.pipe(clean).', hood: 'The lambda gets the table as it is at that step. So it can use columns made one line earlier.',
+        }),
+        predict('select-p1', 'py', 'You want people over 30 in Lux. What happens?', 'df[df["age"] > 30 & df["city"] == "Lux"]', ['It works', 'Error', 'Only the first condition counts'], 1, 'Python reads 30 & df["city"] first, which makes no sense. This was question 4 in your level quiz. Brackets around each condition fix it.', { data: 'import pandas as pd\ndf = pd.DataFrame({"age": [31, 48], "city": ["Lux", "Metz"]})' }),
         code('select-c1', 'py', 'Keep orders of tea or bun with a qty of at least 2. Store in `out`.', {
           setup: cafe, start: 'out = ', sol: 'out = orders[orders["item"].isin(["tea", "bun"]) & (orders["qty"] >= 2)]', tests: ['out'],
           hints: ['isin(["tea", "bun"]) replaces two comparisons.', 'Brackets around (orders["qty"] >= 2).'], why: 'isin is the pandas version of %in% in R.',
@@ -112,10 +118,10 @@ export const ch5: Chapter = {
           ask: [['How do you say "not tea"?', ['not orders["item"] == "tea"', '~(orders["item"] == "tea")', '!orders["item"]'], 1, '~ flips a mask. Python\'s "not" works on single values only. != "tea" is fine as well.'], ['What index does the result have?', ['0, 1, 2, ...', 'The original row labels'], 1, 'Use reset_index(drop=True) for fresh numbers.']],
         }),
         idea('loc by name, iloc by position', 'Rows first, then columns.', {
-          lang: 'py', code: 'df.loc[df["kg"] > 10, ["name", "kg"]]   # mask + names\ndf.loc[df["kg"] < 0, "kg"] = 0          # change in place\ndf.iloc[0]        # first row\ndf.iloc[:3, 1:]   # positions, end not included\ndf["kg"]          # Series\ndf[["kg"]]        # DataFrame',
+          lang: 'py', code: 'df.loc[df["kg"] > 10, ["name", "kg"]]   # mask + names\ndf.loc[df["kg"] < 0, "kg"] = 0          # change in place\ndf.iloc[0]        # first row\ndf.iloc[:2, 1:]   # positions, end not included\ndf["kg"]          # Series\ndf[["kg"]]        # DataFrame', data: 'import pandas as pd\ndf = pd.DataFrame({"name": ["Rex", "Mio", "Bob"], "kg": [30, 4, -1], "age": [7, 2, 5]})',
           why: 'loc does filter and select in one step, and it is the right way to change cells.', alt: 'df.at["Ana", "kg"] for a single cell.', hood: 'loc slices include the end, because labels have no "one before". iloc slices do not.',
         }),
-        predict('select-p2', 'py', 'pandas 3. Does this change df?', 'df[df["kg"] < 0]["kg"] = 0', ['Yes', 'No, it changes a temporary copy'], 1, 'df[mask] makes a new table. You change that one and throw it away. Use df.loc[df["kg"] < 0, "kg"] = 0.'),
+        predict('select-p2', 'py', 'pandas 3. Does this change df?', 'df[df["kg"] < 0]["kg"] = 0\ndf', ['Yes', 'No, it changes a temporary copy'], 1, 'df[mask] makes a new table. You change that one and throw it away. Use df.loc[df["kg"] < 0, "kg"] = 0.', { data: 'import pandas as pd\ndf = pd.DataFrame({"name": ["Rex", "Bob"], "kg": [30, -1]})' }),
         code('select-c2', 'py', 'Fix `pets` in place: where `kg` is negative, set it to missing (`None`). Then store in `light` the names of pets under 10 kg, as a list.', {
           setup: 'import pandas as pd\npets = pd.DataFrame({"name": ["Rex", "Mio", "Bo"], "kg": [30.0, 4.0, -1.0]})', start: '', sol: 'pets.loc[pets["kg"] < 0, "kg"] = None\nlight = pets.loc[pets["kg"] < 10, "name"].tolist()', tests: ['pets', 'light'], must: ['.loc'],
           hints: ['pets.loc[mask, "kg"] = None', 'pets.loc[mask, "name"].tolist()'], why: 'Missing values never pass a comparison, so Bo is not in the list.',
@@ -141,10 +147,10 @@ export const ch5: Chapter = {
       id: 'groupby', title: 'groupby', blurb: 'agg, transform, size', lang: 'py',
       steps: [
         idea('Split, apply, combine', 'Read it as a sentence: per shop, take qty, add it up.', {
-          lang: 'py', scene: S.groupAgg, code: 'df.groupby("shop")["qty"].sum()\ndf.groupby("shop").agg(\n    total=("qty", "sum"),\n    orders=("qty", "size"),\n)\ndf.groupby(["shop", "item"]).size()',
+          lang: 'py', scene: S.groupAgg, code: 'df\ndf.groupby("shop")["qty"].sum()\ndf.groupby("shop").agg(\n    total=("qty", "sum"),\n    orders=("qty", "size"),\n)\ndf.groupby(["shop", "item"]).size()\nfor name, part in df.groupby("shop"):   # a group is a small table\n    print(name, part["qty"].tolist())', data: 'import pandas as pd\ndf = pd.DataFrame({"shop": ["Aldo", "Bea", "Aldo", "Bea"], "item": ["tea", "tea", "tea", "oats"], "qty": [1, 3, 2, 5]})',
           why: 'Named agg gives you clean column names straight away.', alt: 'value_counts() if you only want to count one column.', hood: 'Group labels move to the index. Add as_index=False or .reset_index() to get them back as columns.',
         }),
-        predict('groupby-p1', 'py', 'qty has one missing value for Bix, who has 3 rows. What is the difference?', 'g = df.groupby("shop")["qty"]\ng.size()  vs  g.count()', ['None', 'size says 3, count says 2 for Bix', 'size says 2, count says 3'], 1, 'size counts rows. count counts known values.'),
+        predict('groupby-p1', 'py', 'qty has one missing value for Bix, who has 3 rows. What is the difference?', 'g = df.groupby("shop")["qty"]\ng.size()\ng.count()', ['None', 'size says 3, count says 2 for Bix', 'size says 2, count says 3'], 1, 'size counts rows. count counts known values.', { data: 'import pandas as pd\ndf = pd.DataFrame({"shop": ["Aldo", "Bix", "Bix", "Bix"], "qty": [1, 2, None, 4]})' }),
         code('groupby-c1', 'py', 'Keep orders with a price above 2.6. Then total qty per shop, highest first. Store the Series in `out`.', {
           setup: cafe, start: 'out = ', sol: 'out = (orders[orders["price"] > 2.6]\n       .groupby("shop")["qty"].sum()\n       .sort_values(ascending=False))', tests: ['out'],
           hints: ['Filter, then .groupby("shop")["qty"].sum()', 'Then .sort_values(ascending=False)'], why: 'Filter, group, aggregate, sort. Most questions about data have this shape.',
@@ -152,7 +158,7 @@ export const ch5: Chapter = {
           ask: [['Where are the shop names in the result?', ['In a column', 'In the index'], 1, 'out["Bix"] works. reset_index() makes them a column.'], ['You only need the top 2. What do you add?', ['.head(2)', '.max(2)', '[2]'], 0, 'Or use .nlargest(2) instead of sorting.']],
         }),
         idea('transform: give it back to every row', 'Same length as before. So it fits as a new column.', {
-          lang: 'py', scene: S.groupTransform, code: 'df["avg"] = df.groupby("team")["pts"].transform("mean")\ndf["share"] = df["pts"] / df.groupby("team")["pts"].transform("sum")',
+          lang: 'py', scene: S.groupTransform, code: 'df["avg"] = df.groupby("team")["pts"].transform("mean")\ndf["share"] = df["pts"] / df.groupby("team")["pts"].transform("sum")', data: 'import pandas as pd\ndf = pd.DataFrame({"team": ["a", "a", "b", "b"], "pts": [1, 3, 10, 30]})',
           why: 'agg shrinks to one row per group. transform keeps your table.', alt: 'dplyr: mutate(avg = mean(pts), .by = team).', hood: 'pandas lines the result up by index, so each row gets its own group\'s value.',
         }),
         code('groupby-c2', 'py', 'Add a column `share` to `sales`: each amount divided by the total of its region.', {
@@ -186,7 +192,7 @@ export const ch5: Chapter = {
       id: 'reshape', title: 'melt and pivot', blurb: 'long, wide, pivot_table', lang: 'py',
       steps: [
         idea('melt: wide to long', 'id_vars stay. All other columns fold down.', {
-          lang: 'py', scene: S.longer, code: 'df.melt(id_vars="shop", var_name="year", value_name="sales")',
+          lang: 'py', scene: S.longer, code: 'df\ndf.melt(id_vars="shop", var_name="year", value_name="sales")', data: 'import pandas as pd\ndf = pd.DataFrame({"shop": ["A", "B"], "2025": [5, 3], "2026": [7, 4]})',
           why: 'Then you can group by year, filter by year and plot by year.', alt: 'tidyr: pivot_longer(-shop, names_to = "year", values_to = "sales").', hood: 'Column names are text. So the new year column holds "2025", not 2025. Convert it.',
         }),
         code('reshape-c1', 'py', 'Melt `temps` into columns city, year, temp. Make year an integer. Store in `long`.', {
@@ -196,10 +202,10 @@ export const ch5: Chapter = {
           ask: [['What if you leave out id_vars?', ['Error', 'City is folded down too', 'Same result'], 1, 'Then nobody knows which row belongs to which city.'], ['A table has 100 rows, 1 id column and 12 month columns. Rows after melt?', ['112', '1200', '100'], 1, '100 × 12.']],
         }),
         idea('pivot and pivot_table: long to wide', 'pivot moves cells. pivot_table also summarises.', {
-          lang: 'py', scene: S.wider, code: 'df.pivot(index="shop", columns="year", values="sales")\ndf.pivot_table(index="shop", columns="item",\n               values="qty", aggfunc="sum", fill_value=0)',
+          lang: 'py', scene: S.wider, code: 'df.pivot(index="shop", columns="year", values="sales")\ndf.pivot_table(index="shop", columns="item",\n               values="sales", aggfunc="sum", fill_value=0)\ndf.pivot_table(index="shop", columns="item",\n               values="sales", aggfunc="sum", margins=True)   # adds totals\ndf.pivot(index="shop", columns="item", values="sales")   # ValueError: doubles', data: 'import pandas as pd\ndf = pd.DataFrame({"shop": ["A", "A", "B"], "year": [2025, 2026, 2025], "item": ["tea", "tea", "oats"], "sales": [5, 7, 3]})',
           why: 'If a combination appears twice, pivot stops with an error. pivot_table needs to know how to combine: aggfunc.', alt: 'groupby([...]).sum().unstack() gives the same table.', hood: 'unstack moves the inner index level to columns. stack does the reverse.',
         }),
-        predict('reshape-p1', 'py', 'Aldo sold tea twice. What happens?', 'df.pivot(index="shop", columns="item", values="qty")', ['Adds both', 'Takes the last one', 'ValueError: duplicate entries'], 2, 'One cell cannot hold two values. Use pivot_table with aggfunc="sum".'),
+        predict('reshape-p1', 'py', 'Aldo sold tea twice. What happens?', 'df.pivot(index="shop", columns="item", values="qty")', ['Adds both', 'Takes the last one', 'ValueError: duplicate entries'], 2, 'One cell cannot hold two values. Use pivot_table with aggfunc="sum".', { data: 'import pandas as pd\ndf = pd.DataFrame({"shop": ["Aldo", "Aldo", "Bea"], "item": ["tea", "tea", "tea"], "qty": [1, 2, 3]})' }),
         code('reshape-c2', 'py', 'Make a table with one row per shop and one column per item, showing total qty, with 0 where nothing was sold. Store in `tab`.', {
           setup: cafe, start: 'tab = ', sol: 'tab = orders.pivot_table(index="shop", columns="item", values="qty", aggfunc="sum", fill_value=0)', tests: ['tab'],
           hints: ['pivot_table(index=, columns=, values=, aggfunc=, fill_value=)'], why: 'index: rows. columns: columns. values: what is in the cells. aggfunc: how to combine.',
@@ -224,7 +230,7 @@ export const ch5: Chapter = {
       id: 'merge', title: 'merge and concat', blurb: 'how=, validate, indicator', lang: 'py',
       steps: [
         idea('merge is a join', 'how= decides which rows survive.', {
-          lang: 'py', scene: S.joins, code: 'people.merge(orders, on="id", how="left")\npeople.merge(orders, left_on="id", right_on="person")\na.merge(b, on="id", validate="one_to_one")   # check the key\na.merge(b, on="id", how="outer", indicator=True)',
+          lang: 'py', scene: S.joins, code: 'people.merge(orders, on="id", how="left")\npeople.merge(rooms, left_on="id", right_on="person")\npeople.merge(orders, on="id", how="outer", indicator=True)\npeople.merge(rooms, left_on="id", right_on="person", validate="one_to_one")\npeople.merge(orders, on="id", validate="one_to_one")   # MergeError: id 1 is there twice', data: 'import pandas as pd\npeople = pd.DataFrame({"id": [1, 2, 3], "name": ["Ana", "Ben", "Cleo"]})\norders = pd.DataFrame({"id": [1, 1, 9], "item": ["tea", "mate", "rice"]})\nrooms = pd.DataFrame({"person": [1, 2], "room": ["A", "B"]})',
           why: 'The default is inner, which drops rows without saying so. Write how= every time.', alt: 'df.join(other) matches on the index. dplyr has a separate function for each type.', hood: 'indicator=True adds a column _merge that says where each row came from.',
         }),
         predict('merge-p1', 'py', 'Left ids: 1, 2, 2. Right ids: 2, 2, 3. How many rows from an inner merge?', '', ['2', '3', '4'], 2, 'Each of the two left 2s matches both right 2s: 2 × 2 = 4. That is how tables explode.'),
@@ -235,7 +241,7 @@ export const ch5: Chapter = {
           ask: [['len(out) is larger than len(orders). What is wrong?', ['Nothing', 'A name appears twice in shops'], 1, 'validate="many_to_one" would have stopped with an error.'], ['How do you list the names missing in shops?', ['orders[~orders["shop"].isin(shops["name"])]', 'orders - shops', 'orders.merge(shops)'], 0, 'This is pandas\' anti join.']],
         }),
         idea('concat stacks tables', 'axis=0 underneath, axis=1 side by side.', {
-          lang: 'py', code: 'pd.concat([jan, feb], ignore_index=True)\npd.concat([jan, feb], keys=["jan", "feb"])   # remember the source\npd.concat([a, b], axis=1)                    # lines up by index!',
+          lang: 'py', code: 'jan = pd.DataFrame({"shop": ["A", "B"], "eur": [5, 3]})\nfeb = pd.DataFrame({"shop": ["A"], "eur": [7]}, index=[1])\npd.concat([jan, feb], ignore_index=True)\npd.concat([jan, feb], keys=["jan", "feb"])   # remember the source\npd.concat([jan, feb], axis=1)                # lines up by index!', data: 'import pandas as pd',
           why: 'Use it for the same kind of data in several files.', alt: 'dplyr: bind_rows(jan, feb, .id = "month").', hood: 'Side by side it matches index labels, not positions. Different labels give NaN. Reset the index first.',
         }),
         code('merge-c2', 'py', 'Combine the monthly tables in the dict `months` into one table with an extra column `month`, and a fresh index. Store in `year`.', {
@@ -262,8 +268,11 @@ export const ch5: Chapter = {
       id: 'cleaning', title: 'Messy data', blurb: '.str, explode, dates, missing', lang: 'py',
       steps: [
         idea('.str works on the whole column', 'All the text tools you know, and regex too.', {
-          lang: 'py', code: 's = df["name"].str.strip().str.lower()\ndf["name"].str.contains("lux", case=False, na=False)\ndf["code"].str.extract(r"(\\w+)-(\\d+)")     # 2 columns\ndf["id"].str.replace(r"-\\d+$", "", regex=True)',
+          lang: 'py', code: 'df["name"].str.strip().str.lower()\ndf["name"].str.contains("ana", case=False, na=False)\ndf["code"].str.extract(r"(\\w+)-(\\d+)")     # 2 columns\ndf["code"].str.replace(r"-\\d+$", "", regex=True)', data: 'import pandas as pd\ndf = pd.DataFrame({"name": [" Ana ", "Ben", None], "code": ["LU-42", "FR-7", "LU-9"]})',
           why: 'Missing values pass through without an error.', alt: 'R: str_* functions inside mutate.', hood: 'Repeat .str for every step. regex=True is needed in replace, or the pattern is taken literally.',
+        }),
+        idea('Read it right the first time', 'Name the types while reading. Then nothing is guessed.', {
+          lang: 'py', code: 'text = """id;day;eur\n007;03.11.2026;5,40\n008;04.11.2026;-"""\npd.read_csv(io.StringIO(text), sep=";").dtypes   # id lost its zeros, eur is text\ndf = pd.read_csv(io.StringIO(text), sep=";", decimal=",",\n                 dtype={"id": str}, na_values=["-"],\n                 parse_dates=["day"], date_format="%d.%m.%Y")\ndf\ndf.dtypes\n\npd.to_numeric(pd.Series(["1", "x"]), errors="coerce")   # bad text: NaN\npd.Series([1, None]), pd.Series([1, None], dtype="Int64")   # NaN makes floats, pd.NA does not\ndf.mean(numeric_only=True)', data: 'import io\nimport pandas as pd', why: 'The id 007 becomes 7 if you let pandas guess. You only notice when a join fails.', alt: 'astype changes types later: df.astype({"id": str}). Excel: pd.read_excel with sheet_name.', hood: 'Missing values have three faces: NaN for numbers, NaT for dates, pd.NA for the newer types. isna finds them all. isnull is the same function.',
         }),
         code('cleaning-c1', 'py', 'Clean `price`: "€ 1,200" should become 1200.0. What cannot be read becomes NaN. Store the Series in `eur`.', {
           setup: 'import pandas as pd\nprice = pd.Series(["€ 1,200", "350", " € 80 ", "ask us"])', start: 'eur = ', sol: 'eur = pd.to_numeric(price.str.replace(r"[^\\d.]", "", regex=True), errors="coerce")', tests: ['eur'],
@@ -272,7 +281,7 @@ export const ch5: Chapter = {
           ask: [['What would .astype(float) do here?', ['The same', 'Stop with an error'], 1, 'Good when bad values must not exist. coerce is good when you want to count them.'], ['What should you check right after?', ['eur.isna().sum()', 'eur.head()', 'eur.dtype'], 0, 'How many did not survive, and why?']],
         }),
         idea('split, then explode', 'From one packed cell to one row per item.', {
-          lang: 'py', scene: S.explode, code: 'df.assign(parts=df["parts"].str.split(";"))\n  .explode("parts")\n\n# two lists in step with each other\ndf.explode(["id", "name"])',
+          lang: 'py', scene: S.explode, code: 'df.assign(parts=df["parts"].str.split(";"))\ndf.assign(parts=df["parts"].str.split(";")).explode("parts")\n\n# two lists in step with each other\npairs = pd.DataFrame({"id": [["p1", "p2"]], "gene": [["A", "B"]]})\npairs.explode(["id", "gene"])', data: 'import pandas as pd\ndf = pd.DataFrame({"kit": ["k1", "k2"], "parts": ["a;b", "c"]})',
           why: 'Then groupby, value_counts and merge work again.', alt: 'tidyr: separate_longer_delim(parts, delim = ";").', hood: 'explode repeats the index. Add reset_index(drop=True) or ignore_index=True.',
         }),
         code('cleaning-c2', 'py', 'Which ingredient is used in the most dishes? Build `long` with one row per dish and part, trimmed. Then store `counts` (part → number of dishes, highest first).', {
@@ -282,10 +291,10 @@ export const ch5: Chapter = {
           ask: [['Forgetting strip() would do what?', ['Nothing', '"salt" and " salt" count as two things'], 1, 'Spaces you cannot see are a classic reason for wrong counts.'], ['How many parts per dish, without exploding?', ['menu["parts"].str.split(";").str.len()', 'len(menu["parts"])', 'menu["parts"].count()'], 0, '.str.len() also works on lists.']],
         }),
         idea('Dates and gaps', 'Turn text into real dates, then ask for parts.', {
-          lang: 'py', code: 'd = pd.to_datetime(df["day"], format="%d/%m/%Y")\nd.dt.month, d.dt.day_name()\ndf.set_index(d).resample("ME")["eur"].sum()   # per month\n\ndf["x"].fillna(0)\ndf["x"].ffill()          # carry the last value on\ndf.dropna(subset=["x"])',
+          lang: 'py', code: 'd = pd.to_datetime(df["day"], format="%d/%m/%Y")\nd.dt.month; d.dt.day_name()\ndf.set_index(d).resample("ME")["eur"].sum()   # per month\n\ndf["eur"].fillna(0)\ndf["eur"].ffill()          # carry the last value on\ndf["eur"].bfill()          # or take the next one\ndf["eur"].interpolate()    # a straight line between neighbours\ndf.dropna(subset=["eur"])', data: 'import pandas as pd\ndf = pd.DataFrame({"day": ["30/10/2026", "03/11/2026", "05/11/2026"], "eur": [5, None, 9]})',
           why: 'As text, "02/11" comes before "10/01". As dates, the order is right.', alt: 'R: as.Date(x, "%d/%m/%Y") or lubridate::dmy().', hood: 'Always give a format. Otherwise 03/04 could be March or April.',
         }),
-        predict('cleaning-p1', 'py', 'A sensor reports only when the value changes. How do you fill the gaps?', 's = pd.Series([20, None, None, 21])', ['s.fillna(0)', 's.ffill()', 's.dropna()'], 1, 'No report means "same as before". Filling should always match why the value is missing.'),
+        predict('cleaning-p1', 'py', 'A sensor reports only when the value changes. How do you fill the gaps?', 's = pd.Series([20, None, None, 21])', ['s.fillna(0)', 's.ffill()', 's.dropna()'], 1, 'No report means "same as before". Filling should always match why the value is missing.', { data: 'import pandas as pd' }),
         code('cleaning-c3', 'py', 'Total `eur` per month from `log` (day/month/year). Store in `monthly` a Series with the index 10, 11 (month numbers).', {
           setup: 'import pandas as pd\nlog = pd.DataFrame({"day": ["03/11/2026", "28/10/2026", "15/11/2026"], "eur": [10, 5, 7]})', start: 'monthly = ', sol: 'month = pd.to_datetime(log["day"], format="%d/%m/%Y").dt.month\nmonthly = log.groupby(month)["eur"].sum()', tests: ['monthly'], must: ['to_datetime'],
           hints: ['pd.to_datetime(log["day"], format="%d/%m/%Y").dt.month', 'groupby also accepts a Series of the same length.'], why: 'You can group by something you just computed. It does not have to be a column.',
@@ -305,6 +314,7 @@ export const ch5: Chapter = {
         card('cleaning-k3', 'pandas: carry the last known value forward', 's.ffill()'),
         card('cleaning-k4', 'pandas: rows whose text contains "lux", any case', 'df[df["x"].str.contains("lux", case=False, na=False)]'),
         oral('cleaning-k5', 'How do you decide what to do with missing values?', 'First ask why they are missing. "No change" suggests carrying forward, "nothing happened" suggests 0, "not measured" means leave it or drop it. Report how many there were.'),
+        card('cleaning-k9', 'pandas: keep an id such as 007 as text', 'pd.read_csv(path, dtype={"id": str})'),
       ],
     },
   ],

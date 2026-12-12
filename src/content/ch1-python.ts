@@ -8,7 +8,7 @@ export const ch1: Chapter = {
       id: 'names', title: 'Names and copies', blurb: 'Why changing b also changes a', lang: 'py',
       steps: [
         idea('A name is a label, not a box', 'b = a does not copy the list. It puts a second label on the same one.', {
-          lang: 'py', scene: S.alias, code: 'b = a          # same list\nc = a.copy()   # new list',
+          lang: 'py', scene: S.alias, code: 'a = [1, 2]\nb = a          # same list, second label\nc = a.copy()   # new list\nb.append(3)    # look at a!\na is b, a is c',
           why: 'Copying big data on every = would be slow, so Python shares.',
           alt: 'a[:] and list(a) also copy. copy.deepcopy(a) also copies the lists inside.',
           hood: 'Each object has an id. a is b asks "same object?". a == b asks "same content?".',
@@ -23,7 +23,7 @@ export const ch1: Chapter = {
           why: '+ builds a new list. A function that leaves its input alone is easier to trust.',
         }),
         idea('Shallow copies share the inside', 'copy() only copies the outer list. Lists inside it are still shared.', {
-          lang: 'py', code: 'import copy\ngrid = [[0, 0], [0, 0]]\nsoft = grid.copy()\nsoft[0][0] = 9      # grid changes too\nhard = copy.deepcopy(grid)  # fully separate',
+          lang: 'py', code: 'import copy\ngrid = [[0, 0], [0, 0]]\nsoft = grid.copy()            # new outer list, same rows\nhard = copy.deepcopy(grid)    # everything is new\nsoft[0][0] = 9                # grid changes too\nsoft.append([7, 7])           # grid does not: own outer list\ngrid[1] is soft[1], grid[1] is hard[1]',
           why: 'Use deepcopy for nested lists you plan to edit.', alt: '[row[:] for row in grid] does the same for a simple grid, and it is faster.',
         }),
         code('names-c2', 'py', 'This should make a 3 × 3 grid with one X in the top left. Instead every row gets an X. Fix it.', {
@@ -46,13 +46,15 @@ export const ch1: Chapter = {
         card('names-k1', 'b = a, then b.append(4). Is a changed?', 'Yes. Both names point to the same list.'),
         card('names-k2', 'When do you need copy.deepcopy()?', 'When the list holds other lists or dicts that you will change.'),
         oral('names-k3', 'Explain the difference between Python and R when you write y = x and then change y.', 'Python: both names share one object, so x changes too (for mutable objects). R: y acts as a copy, so x stays as it was. R makes the real copy only at the moment you modify it.'),
+        card('names-k8', 'Python is interpreted. What does that mean?', 'Another program, the interpreter, runs your code directly. C++ is compiled first: a compiler turns it into machine code before it runs.'),
+        card('names-k9', 'What is duck typing?', 'You never declare a type. Python only checks while running whether the object can do what you ask. So type errors appear at run time.'),
       ],
     },
     {
       id: 'counting', title: 'Counting things', blurb: 'dict, get, defaultdict, Counter', lang: 'py',
       steps: [
         idea('A dict is a tally sheet', 'Key = the thing. Value = how often you saw it.', {
-          lang: 'py', scene: S.counting, code: 'count = {}\nfor w in words:\n    count[w] = count.get(w, 0) + 1',
+          lang: 'py', scene: S.counting, code: 'words = ["tea", "mate", "tea"]\ncount = {}\nfor w in words:\n    count[w] = count.get(w, 0) + 1\n    print(w, count)',
           why: 'Finding a key in a dict takes the same short time whether it has 10 or 10 million keys.',
           alt: 'Counter(words) does it in one go. defaultdict(int) starts every new key at 0.',
           hood: 'Python turns the key into a number (a hash) and jumps to that slot. That is why keys must be unchangeable: strings, numbers, tuples.',
@@ -101,7 +103,7 @@ export const ch1: Chapter = {
       id: 'slices', title: 'Walk, slice, reverse', blurb: 'slices, enumerate, zip', lang: 'py',
       steps: [
         idea('Slices: start, stop, step', 'The stop position is never included.', {
-          lang: 'py', scene: S.slicing, code: 's[1:4]    # positions 1, 2, 3\ns[:3]     # first three\ns[-2:]    # last two\ns[::-1]   # reversed',
+          lang: 'py', scene: S.slicing, code: 's = "abcdef"\ns[1:4]    # positions 1, 2, 3\ns[:3]     # first three\ns[-2:]    # last two\ns[::2]    # every second\ns[::-1]   # reversed\ns[:2] + s[2:] == s',
           why: 'A slice always gives a new list, so the original is safe.', alt: 's.reverse() flips the list itself and returns None. reversed(s) is for looping.',
           hood: 'Excluding the end makes lengths easy: s[a:b] has b - a items, and s[:k] + s[k:] is the whole list.',
         }),
@@ -113,7 +115,7 @@ export const ch1: Chapter = {
           hints: ['Two slices glued together.', 'For k bigger than the list, use k % len(xs). Watch out for the empty list.'], why: 'No loop needed. % wraps k around, like a clock.',
         }),
         idea('enumerate and zip', 'enumerate gives position and item. zip walks two lists side by side.', {
-          lang: 'py', code: 'for i, name in enumerate(names, start=1):\n    print(i, name)\n\nfor name, age in zip(names, ages):\n    print(name, age)',
+          lang: 'py', code: 'names = ["Ana", "Ben", "Cleo"]\nages = [31, 25]\nfor i, name in enumerate(names, start=1):\n    print(i, name)\n\nfor name, age in zip(names, ages):   # stops at the shorter one\n    print(name, age)',
           why: 'range(len(xs)) works, but you then index by hand, and that is where bugs live.', alt: 'zip(a, b, strict=True) raises an error when the lengths differ. Plain zip silently stops at the shorter one.',
           hood: 'Both are lazy: they hand out one pair at a time and never build a full list.',
         }),
@@ -149,7 +151,7 @@ export const ch1: Chapter = {
       id: 'comprehend', title: 'One-line loops', blurb: 'comprehensions, key=, any, all', lang: 'py',
       steps: [
         idea('Comprehension: filter, then change', 'Read it in this order: for, if, then the front.', {
-          lang: 'py', scene: S.comprehension, code: '[n * n for n in nums if n % 2 == 0]\n{w: len(w) for w in words}   # dict\n{w[0] for w in words}        # set',
+          lang: 'py', scene: S.comprehension, code: 'nums = [1, 2, 3, 4]\nwords = ["tea", "toast", "mate"]\n[n * n for n in nums if n % 2 == 0]\n["even" if n % 2 == 0 else "odd" for n in nums]\n{w: len(w) for w in words}   # dict\n{w[0] for w in words}        # set',
           why: 'It says what you want, not how to build it.', alt: 'A normal loop when the body needs several steps. Readable wins.',
           hood: 'An if at the end filters. An if ... else at the front chooses a value: ["hi" if x else "lo" for x in xs].',
         }),
@@ -160,7 +162,7 @@ export const ch1: Chapter = {
           hints: ['Filter with: if m is not None', 'A plain "if m" would also drop a real 0.'], why: 'is not None is the exact test for missing. "if m" drops 0 as well.',
         }),
         idea('key= tells sort what to look at', 'It scores each item. The sort uses the score, you get the item.', {
-          lang: 'py', scene: S.sortKey, code: 'sorted(words, key=len)\nsorted(people, key=lambda p: p["age"], reverse=True)\nmax(words, key=len)',
+          lang: 'py', scene: S.sortKey, code: 'words = ["toast", "tea", "coffee", "oat"]\npeople = [{"name": "Ana", "age": 31}, {"name": "Ben", "age": 45}]\nsorted(words)                # A to Z\nsorted(words, key=len)       # ties keep their old order\nsorted(people, key=lambda p: p["age"], reverse=True)\nmax(words, key=len)',
           why: 'max and min accept key too. "The longest word" is max(words, key=len).', alt: 'Two rules at once: key=lambda p: (-p["age"], p["name"]).',
           hood: 'lambda is a tiny function without a name. Sorting is stable: ties keep their old order.',
         }),
@@ -196,7 +198,7 @@ export const ch1: Chapter = {
       id: 'functions', title: 'Functions that hold up', blurb: 'defaults, errors, *args, generators', lang: 'py',
       steps: [
         idea('Guard first, then work', 'Reject bad input at the top. The rest can then stay simple.', {
-          lang: 'py', code: 'def size_class(m, small=3500, large=4500):\n    """Label a body mass in grams."""\n    if m is None:\n        return "unknown"\n    if m < 0:\n        raise ValueError("mass must be >= 0")\n    if m < small:\n        return "small"\n    return "medium" if m < large else "large"',
+          lang: 'py', code: 'def size_class(m, small=3500, large=4500):\n    """Label a body mass in grams."""\n    if m is None:\n        return "unknown"\n    if m < 0:\n        raise ValueError("mass must be >= 0")\n    if m < small:\n        return "small"\n    return "medium" if m < large else "large"\n\nsize_class(4000)\nsize_class(4000, large=4000)    # change one limit by name\nsize_class(None)\nsize_class(-1)                  # your own error message',
           why: 'Missing has to come first. None < 3500 is a TypeError.', alt: 'raise for mistakes by the caller. return a label for normal odd cases.',
           hood: 'Without return, a function gives None. Forgetting return is the most common bug in live coding.',
         }),
@@ -222,7 +224,7 @@ export const ch1: Chapter = {
           hints: ['case "Adelie": return "ADE"', 'case _: catches everything else.'], why: 'match is Python\'s switch. A dict with .get(name, "UNK") is the shorter cousin.',
         }),
         idea('Generators: one at a time', 'yield hands out a value and pauses. The next value is made only when asked.', {
-          lang: 'py', code: 'def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\nlist(countdown(3))   # [3, 2, 1]\nsum(x * x for x in range(10**6))  # no big list',
+          lang: 'py', code: 'def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1\n\ng = countdown(3)\nnext(g)              # runs until the first yield\nlist(g)              # the rest\nlist(g)              # used up\nsum(x * x for x in range(10**5))  # no big list',
           why: 'You can walk through a huge file without holding it in memory.', alt: 'A list when you need to go over the values more than once. A generator is used up after one pass.',
         }),
         code('functions-c4', 'py', 'Write a generator `chunks(xs, n)` that yields pieces of length n. The last piece may be shorter.', {

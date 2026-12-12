@@ -27,12 +27,15 @@ function RepView({ r, mode, onDone }: { r: Rep; mode: Mode; onDone: (g: Grade) =
     : r.ex.t === 'predict' ? <PredictView key={r.id} s={r.ex} onDone={onDone} /> : <CodeStep key={r.id} s={r.ex} mode={mode} onDone={onDone} />
 }
 
-function Bar({ at, of, left, label }: { at: number; of: number; left?: string; label: string }) {
+/** `walk` lets you move between the steps you have already reached. */
+function Bar({ at, of, left, label, walk }: { at: number; of: number; left?: string; label: string; walk?: { top: number; to: (i: number) => void } }) {
   return <header className="bar">
     <a className="quit" href="#/" aria-label="Back to home">✕</a>
+    {walk && <button className="mini" disabled={at === 0} onClick={() => walk.to(at - 1)}>← Back</button>}
     <div className="track" role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={of} aria-valuenow={at}>
-      {Array.from({ length: of }, (_, i) => <i key={i} className={i < at ? 'on' : i === at ? 'now' : ''} />)}
+      {Array.from({ length: of }, (_, i) => <i key={i} className={i === at ? 'now' : i < (walk?.top ?? at) ? 'on' : ''} />)}
     </div>
+    {walk && at < walk.top && <button className="mini" onClick={() => walk.to(at + 1)}>Next →</button>}
     <span className="bar-note">{left}</span>
   </header>
 }
@@ -51,27 +54,36 @@ const nextLesson = () => lessons.find((l) => !get().done[l.id])
 function LessonPage({ l }: { l: Lesson }) {
   const steps = useMemo(() => flow(l), [l])
   const [i, setI] = useState(() => { const p = get().pos[l.id] ?? 0; return p < steps.length ? p : 0 })
+  const [top, setTop] = useState(i) // furthest step reached
+  const [open, setOpen] = useState([i]) // opened steps stay mounted, so going back loses nothing
+  useEffect(() => { // a fresh start of the lesson starts with empty editors
+    if (i === 0) set({ drafts: Object.fromEntries(Object.entries(get().drafts).filter(([id]) => !id.startsWith(l.id + '-'))) })
+  }, [])
   const [xp0] = useState(get().xp)
   useEffect(() => { for (const g of new Set(l.steps.flatMap((s) => (s.t === 'code' ? [s.lang] : [])))) warm(g) }, [l])
-  const s = steps[i]
+  const to = (n: number) => { setI(n); setTop((t) => Math.max(t, n)); setOpen((o) => (o.includes(n) ? o : [...o, n])); scrollTo(0, 0) }
   const next = () => {
     const n = i + 1
+    if (i < top) return to(n) // seen before: no second XP, no second grade
     set({ pos: { ...get().pos, [l.id]: n } })
     if (n === steps.length) {
       const items = { ...get().items }
       for (const c of l.cards) items[c.id] ??= { box: 0, due: today(), n: 0, miss: 0 }
       set({ done: { ...get().done, [l.id]: today() }, items, pos: { ...get().pos, [l.id]: 0 } })
     }
-    setI(n); scrollTo(0, 0)
+    to(n)
   }
-  const ex = (g: Grade) => { if (s.t !== 'idea') { record(s.id, g, pay(reps.get(s.id)!, g)); next() } }
-  if (!s) {
+  const ex = (g: Grade) => { const s = steps[i]; if (s.t !== 'idea' && i === top) record(s.id, g, pay(reps.get(s.id)!, g)); next() }
+  const finish = () => {
     const n = nextLesson()
     return <Finish title={`${l.title}: done`} lines={[`+${get().xp - xp0} XP. ${l.cards.length} recall cards join your reviews today.`]} next={due().length ? { href: '#/review', label: 'Lock it in: quick review' } : n && { href: `#/learn/${n.id}`, label: `Next: ${n.title}` }} />
   }
   return <>
-    <Bar at={i} of={steps.length} label="Lesson progress" left={l.title} />
-    {s.t === 'idea' ? <IdeaView key={l.id + i} s={s} lesson={l.id} onDone={next} /> : s.t === 'predict' ? <PredictView key={s.id} s={s} cold={i === 0 && l.lang !== 'r'} onDone={ex} /> : <CodeStep key={s.id} s={s} mode="lesson" onDone={ex} />}
+    <Bar at={i} of={steps.length} label="Lesson progress" left={l.title} walk={{ top, to }} />
+    {steps.map((s, n) => open.includes(n) && <div key={n} hidden={n !== i}>
+      {s.t === 'idea' ? <IdeaView s={s} lesson={l.id} onDone={next} /> : s.t === 'predict' ? <PredictView s={s} cold={n === 0 && l.lang !== 'r'} onDone={ex} /> : <CodeStep s={s} mode="lesson" onDone={ex} />}
+    </div>)}
+    {i === steps.length && finish()}
   </>
 }
 

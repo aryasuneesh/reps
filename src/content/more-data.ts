@@ -6,11 +6,11 @@ export const files: Lesson = {
   id: 'files', title: 'Files from real life', blurb: 'skip lines, many files, Excel', lang: 'r',
   steps: [
     idea('Files rarely start at line 1', 'Look at the raw text first. Then tell readr what to ignore.', {
-      lang: 'r', code: 'read_lines("a.csv", n_max = 5)     # look first\nread_csv("a.csv", skip = 2)        # ignore two lines\nread_csv("a.csv", comment = "#")\nread_csv("a.csv", n_max = 100)     # a first taste\nread_csv("a.csv", col_names = c("id", "kg"))   # no header line\nread_csv("a.csv", col_select = c(id, kg))\nspec(df)                            # what was guessed',
+      lang: 'r', code: 'read_lines("a.csv", n_max = 5)     # look first\nread_csv("a.csv", skip = 2)        # ignore two lines\nread_csv("a.csv", comment = "#")\nread_csv("a.csv", comment = "#", n_max = 1)     # a first taste\nread_csv("b.csv", col_names = c("id", "kg"))    # no header line\ndf <- read_csv("a.csv", comment = "#", col_select = c(id, kg))\nspec(df)                            # what was guessed', data: 'library(readr)\noptions(readr.show_col_types = FALSE)\nwriteLines(c("# made by the lab", "# 2026", "id,kg,note", "1,30,ok", "2,4,ok"), "a.csv")\nwriteLines(c("1,30", "2,4"), "b.csv")',
       why: 'Without the right skip, a comment turns into your column names.', alt: 'pandas: skiprows=, comment=, nrows=, names=, usecols=.',
       hood: 'read_csv: comma. read_csv2: semicolon with decimal comma, common in Europe. read_tsv: tab. read_delim: you choose, or it guesses.',
     }),
-    predict('files-p1', 'r', 'A German file looks like this. Which function?', 'id;kg\n1;5,4\n2;6,1', ['read_csv', 'read_csv2', 'read_tsv'], 1, 'Semicolon between columns and a comma as decimal sign: read_csv2. In pandas: sep=";", decimal=",".'),
+    predict('files-p1', 'r', 'A German file looks like this. Which function?', 'id;kg\n1;5,4\n2;6,1', ['read_csv', 'read_csv2', 'read_tsv'], 1, 'Semicolon between columns and a comma as decimal sign: read_csv2. In pandas: sep=";", decimal=",".', { still: true }),
     code('files-c1', 'r', 'Read `txt`. It has one comment line and no header. Name the columns `id`, `town`, `temp`, all with the right type, and "-99" means missing. Store in `df`.', {
       setup: 'library(readr)\ntxt <- I("# exported 2026-11-03\\n1,Lux,12.5\\n2,Metz,-99\\n3,Trier,11\\n")', start: 'df <- read_csv(txt,\n  ', sol: 'df <- read_csv(txt,\n  comment = "#",\n  col_names = c("id", "town", "temp"),\n  col_types = "icd",\n  na = "-99")', tests: ['names(df)', 'df$temp', 'df$town', 'class(df$id)'],
       walk: ['`comment = "#"` ignores the first line. `skip = 1` also works here.', '`col_names = c(...)` says: there is no header, use these names.', '`"icd"` is short for integer, character, double.', '`na = "-99"` turns the code number into NA.'],
@@ -18,7 +18,7 @@ export const files: Lesson = {
       hints: ['comment = "#" and col_names = c(...)', 'col_types = "icd", na = "-99"'], why: 'Four settings in the code replace cleaning by hand, every time.',
     }),
     idea('Many files, one table', 'Give read_csv a vector of paths. It stacks them.', {
-      lang: 'r', code: 'paths <- list.files("data", pattern = "\\\\.csv$", full.names = TRUE)\nread_csv(paths, id = "file")      # id: which file was it?\n\n# different columns? read one by one, then bind\nmap(paths, read_csv) |> list_rbind()\n\nlibrary(readxl)\nexcel_sheets("a.xlsx")\nread_excel("a.xlsx", sheet = 2, range = "B3:F40")',
+      lang: 'r', code: 'paths <- list.files("raw", pattern = "\\\\.csv$", full.names = TRUE)\nread_csv(paths, id = "file")      # id: which file was it?\n\n# different columns? read one by one, then bind\nmap(paths, read_csv) |> list_rbind()\n\nlibrary(readxl)\nxl <- readxl_example("datasets.xlsx")\nexcel_sheets(xl)\nread_excel(xl, sheet = 2, range = "A1:B4")', data: 'library(readr)\nlibrary(purrr)\noptions(readr.show_col_types = FALSE)\ndir.create("raw", showWarnings = FALSE)\nwriteLines(c("id,kg", "1,30"), "raw/jan.csv")\nwriteLines(c("id,kg", "2,4"), "raw/feb.csv")',
       why: 'File names often hold facts, such as the month. id = keeps them.', alt: 'pandas: pd.concat([pd.read_csv(p).assign(file=p) for p in paths]).',
       hood: 'Zip files and web addresses work too: read_csv("https://..."). haven reads SPSS, SAS and Stata. data.table::fread is the fast one for very large files.',
     }),
@@ -53,7 +53,7 @@ export const verbs2: Lesson = {
   id: 'verbs2', title: 'More dplyr moves', blurb: 'rank, slice, choose columns, compare rows', lang: 'r',
   steps: [
     idea('Choosing columns the clever way', 'tidyselect works in select, across, pivot and more.', {
-      lang: 'r', code: 'select(df, id, starts_with("q_"), where(is.numeric))\nselect(df, -note); select(df, last_col())\nselect(df, num_range("wk", 1:4))\ncols <- c("id", "age")\nselect(df, all_of(cols))      # error if one is missing\nselect(df, any_of(cols))      # takes what is there\nrename(df, weight = kg)       # new = old\nglimpse(df)',
+      lang: 'r', code: 'select(df, id, starts_with("q_"), where(is.numeric))\nselect(df, -note); select(df, last_col())\nselect(df, num_range("wk", 1:2))\ncols <- c("id", "age")\nselect(df, any_of(cols))      # takes what is there\nselect(df, all_of(cols))      # error: age is missing\nrename(df, weight = kg)       # new = old\nrename_with(df, toupper, starts_with("q_"))   # with a function\nrelocate(df, note, .before = id)\nglimpse(df)', data: 'library(dplyr)\ndf <- tibble(id = 1:2, note = c("x", "y"), q_1 = 3:4, wk1 = 5:6, wk2 = 7:8, kg = c(4, 30))',
       why: 'all_of protects you from typos. any_of is for "if it exists".', alt: 'pandas: df[cols], df.filter(like="q_"), df.rename(columns={"kg": "weight"}).', hood: 'The order in select is the order in the result.',
     }),
     predict('verbs2-p1', 'r', 'Which one renames kg to weight?', '', ['rename(df, kg = weight)', 'rename(df, weight = kg)'], 1, 'New name = old name, as in mutate: the new thing stands on the left.'),
@@ -64,10 +64,10 @@ export const verbs2: Lesson = {
       hints: ['filter(between(eur, 40, 80))', 'You can rename inside select: income = eur.'], why: 'select can pick, order and rename at once.',
     }),
     idea('Top rows and ranks', 'Ties are where these differ.', {
-      lang: 'r', code: 'slice_max(df, eur, n = 1, by = shop)   # keeps ties\nslice_min(df, eur, n = 3); slice_head(df, n = 2); slice_sample(df, n = 5)\n\n# values 80 80 50, highest first\nrow_number(desc(x))   # 1 2 3\nmin_rank(desc(x))     # 1 1 3   like in sports\ndense_rank(desc(x))   # 1 1 2',
+      lang: 'r', code: 'slice_max(df, eur, n = 1, by = shop)   # keeps ties\nslice_min(df, eur, n = 3); slice_head(df, n = 2); slice_sample(df, n = 2)\n\nx <- c(80, 80, 50)    # highest first\nrow_number(desc(x))   # 1 2 3\nmin_rank(desc(x))     # 1 1 3   like in sports\ndense_rank(desc(x))   # 1 1 2', data: 'library(dplyr)\ndf <- tibble(shop = c("A", "A", "A", "B"), eur = c(9, 9, 2, 5))',
       why: 'Think about ties before they surprise you.', alt: 'pandas: nlargest(3, "eur"), and rank(method="min").', hood: 'with_ties = FALSE gives exactly n rows.',
     }),
-    predict('verbs2-p2', 'r', 'Aldo has 80 twice. How many Aldo rows come back?', 'sales |> slice_max(eur, n = 1, by = shop)', ['1', '2'], 1, 'Both share first place. Use with_ties = FALSE for just one.'),
+    predict('verbs2-p2', 'r', 'Aldo has 80 twice. How many Aldo rows come back?', 'sales |> slice_max(eur, n = 1, by = shop)', ['1', '2'], 1, 'Both share first place. Use with_ties = FALSE for just one.', { data: 'library(dplyr)\nsales <- tibble(shop = c("Aldo", "Aldo", "Bea"), eur = c(80, 80, 50))' }),
     code('verbs2-c2', 'r', 'Per shop, ordered by day: add `change` (eur minus the day before) and `so_far` (running total of cups_s). Store in `out`.', {
       setup: shop, start: 'out <- sales |>\n  ', sol: 'out <- sales |>\n  arrange(shop, day) |>\n  mutate(change = eur - lag(eur), so_far = cumsum(cups_s), .by = shop)', tests: ['out$change', 'out$so_far', 'out$shop'], must: ['lag', '.by'],
       walk: ['`arrange` first. lag looks at the row above, whatever it is.', '`eur - lag(eur)` is NA on the first day of each shop.', '`cumsum` adds up from the top.', '`.by = shop` makes both start again for each shop.'],
@@ -75,7 +75,7 @@ export const verbs2: Lesson = {
       hints: ['arrange(shop, day) first.', 'mutate(change = eur - lag(eur), ..., .by = shop)'], why: 'Sort, group, compare. All three are needed.',
     }),
     idea('Replacing values', 'Choose by how many rules you have.', {
-      lang: 'r', code: 'if_else(x > 5, "hi", "lo", missing = "?")    # two cases, checks types\nreplace_values(x, "n/a" ~ NA)                 # swap a few, keep the rest\nrecode_values(x, "f" ~ "female", "m" ~ "male") # new set of values\ncoalesce(a, b)                                # first one that is not NA\ntidyr::replace_na(x, 0)\nna_if(x, -99)                                 # the reverse: value to NA',
+      lang: 'r', code: 'if_else(c(2, 9, NA) > 5, "hi", "lo", missing = "?")   # two cases, checks types\nx <- c("f", "m", "n/a")\nreplace_values(x, "n/a" ~ NA)                  # swap a few, keep the rest\nrecode_values(x, "f" ~ "female", "m" ~ "male") # no match: NA\ncoalesce(c(1, NA), c(9, 8))                    # first one that is not NA\ntidyr::replace_na(c(1, NA), 0)\nna_if(c(5, -99), -99)                          # the reverse: value to NA', data: 'library(dplyr)',
       why: 'The short tool tells the reader what you are doing.', alt: 'A lookup table and left_join when there are many pairs.', hood: 'recode_values and replace_values need dplyr 1.2 or newer. Older code uses case_match and recode.',
     }),
     code('verbs2-c3', 'r', 'For each row of `sales`, add `cups` (small plus large) with `rowSums()` and `pick()`. Then build `r`: one row per shop with more than one known eur, with `r` = correlation of `cups` and `eur`.', {
@@ -85,7 +85,7 @@ export const verbs2: Lesson = {
       hints: ['rowSums(pick(starts_with("cups")))', 'filter(sum(!is.na(eur)) > 1, .by = shop) works on whole groups.'], why: 'filter with .by can throw out whole groups.', boss: true,
     }),
     idea('The other joins', 'And ways to stack tables.', {
-      lang: 'r', scene: S.joins, code: 'full_join(a, b, join_by(id))       # everything from both\nright_join(a, b, join_by(id))      # all of b\ncross_join(a, b)                   # every pair\nleft_join(a, b, join_by(id, year)) # two keys\nleft_join(a, b, join_by(id), suffix = c("_old", "_new"))\nbind_rows(jan, feb, .id = "month"); bind_cols(a, b)',
+      lang: 'r', scene: S.joins, code: 'full_join(a, b, join_by(id))       # everything from both\nright_join(a, b, join_by(id))      # all of b\ncross_join(a, b)                   # every pair\nleft_join(a, b, join_by(id, year)) # two keys\nleft_join(a, b, join_by(id), suffix = c("_old", "_new"))\nbind_rows(jan = a, feb = b, .id = "month")   # stack\nbind_cols(a, b)                    # side by side, no check!', data: 'library(dplyr)\na <- tibble(id = 1:2, year = 2026, eur = c(5, 6))\nb <- tibble(id = 2:3, year = 2026, eur = c(7, 8))',
       why: 'full_join shows gaps on both sides, good for checking.', alt: 'pandas: how="outer", "right", "cross".', hood: 'bind_cols matches by position, not by key. One sorted table, and the data is scrambled. Prefer a join.',
     }),
     predict('verbs2-p3', 'r', 'a has ids 1, 2. b has ids 2, 3. How many rows does full_join give?', '', ['2', '3', '4'], 1, '1 (only a), 2 (both), 3 (only b).'),
@@ -112,7 +112,7 @@ export const statplots: Lesson = {
   id: 'statplots', title: 'Show the spread', blurb: 'histogram, boxplot, stats, guides, themes', lang: 'r',
   steps: [
     idea('One number, many values', 'First see the shape, then talk about the mean.', {
-      lang: 'r', code: 'geom_histogram(binwidth = 100)   # try several widths\ngeom_density()                   # smooth version\ngeom_boxplot()                   # median, middle half, outliers\ngeom_violin()                    # shape per group\ngeom_jitter(width = 0.1)         # the raw points\n\n# one on top of the other\ngeom_histogram(aes(y = after_stat(density))) + geom_density()',
+      lang: 'r', code: 'p + geom_histogram(binwidth = 250)   # try several widths\np + geom_density()                   # smooth version\np + geom_histogram(aes(y = after_stat(density)), binwidth = 250) + geom_density()\n\nq + geom_boxplot()                   # median, middle half, outliers\nq + geom_violin()                    # shape per group\nq + geom_jitter(width = 0.1)         # the raw points', data: 'library(ggplot2)\nbirds <- data.frame(kind = rep(c("Ada", "Bo", "Cy"), each = 8),\n  mass = c(34:41, 33:40, 46:53) * 100 + c(0, 150, -100, 200))\np <- ggplot(birds, aes(mass))\nq <- ggplot(birds, aes(kind, mass))',
       why: 'Two humps in a histogram usually mean two groups.', alt: 'A boxplot hides two humps. Add the points or use a violin.',
       hood: 'Every geom has a stat. geom_bar uses stat_count, geom_histogram uses stat_bin. after_stat() lets you use what the stat computed.',
     }),
@@ -123,8 +123,11 @@ export const statplots: Lesson = {
       ask: [['What is the line in the middle of the box?', ['Mean', 'Median'], 1, 'The box holds the middle half of the values.'], ['When is a boxplot misleading?', ['With very few points or two humps', 'With many points'], 0, 'Five points in a box look more certain than they are.']],
       hints: ['fill = sex inside aes().', 'geom_point(position = position_jitterdodge())'], why: 'Summary plus raw data: the honest combination.',
     }),
+        idea('Bars: stacked, side by side, as shares', 'position decides what happens when bars want the same spot.', {
+          lang: 'r', code: 'p + geom_bar()                                    # stacked\np + geom_bar(position = "dodge")                  # side by side, uneven widths\np + geom_bar(position = position_dodge2(preserve = "single"))   # same width\np + geom_bar(position = "fill")                   # each bar is 100%\n\nggplot(birds, aes(kind, after_stat(count / sum(count)))) +\n  geom_bar() +\n  scale_y_continuous(labels = scales::label_percent())   # share of all\n\nggplot(birds, aes(y = "", fill = kind)) + geom_bar() + coord_polar()   # a pie', data: 'library(ggplot2)\nbirds <- data.frame(kind = rep(c("Ada", "Bo", "Cy"), c(8, 5, 3)), sex = c(rep(c("f", "m"), 6), "f", "f", "f", "f"))\np <- ggplot(birds, aes(kind, fill = sex))', why: 'Stacked shows totals, dodge compares groups, fill compares shares.', alt: 'geom_col() when you already counted. It is geom_bar() with stat = "identity".', hood: 'geom_bar() counts first. after_stat() lets you use those counts. Angles in a pie are hard to compare, so bars are the better default.',
+        }),
     idea('Facets in a grid, and their own data', 'facet_wrap for one variable, facet_grid for two.', {
-      lang: 'r', code: 'facet_wrap(vars(kind), ncol = 2, scales = "free_y")\nfacet_grid(rows = vars(sex), cols = vars(kind))   # or sex ~ kind\n\nggplot(all, aes(x, y)) +\n  geom_point(colour = "grey80") +\n  geom_point(data = best, colour = "red")   # this layer has its own data',
+      lang: 'r', code: 'p + facet_wrap(vars(kind), ncol = 2, scales = "free_y")\np + facet_grid(rows = vars(sex), cols = vars(kind))   # or sex ~ kind\n\nbest <- birds[birds$mass > 5000, ]\nggplot(birds, aes(bill, mass)) +\n  geom_point(colour = "grey80") +\n  geom_point(data = best, colour = "red")   # this layer has its own data', data: 'library(ggplot2)\nbirds <- data.frame(kind = rep(c("Ada", "Bo", "Cy"), each = 8), sex = c("f", "m"),\n  bill = c(36:43, 44:51, 45:52), mass = c(34:41, 33:40, 46:53) * 100 + c(0, 150, -100, 200))\np <- ggplot(birds, aes(bill, mass)) + geom_point()',
       why: 'Grey for all, colour for the ones you talk about.', alt: 'annotate("text", x = 3, y = 5, label = "here") for a single note.', hood: 'A layer takes data and aes from ggplot() unless it has its own. inherit.aes = FALSE cuts the link.',
     }),
     code('statplots-c2', 'r', 'Histogram of mass with a bin width of 250, one panel per kind in rows and sex in columns, using `facet_grid()`. Store in `p`, then print it.', {
@@ -134,7 +137,7 @@ export const statplots: Lesson = {
       hints: ['geom_histogram(binwidth = 250)', 'facet_grid(rows = vars(kind), cols = vars(sex))'], why: 'A histogram needs only x. The stat does the counting.',
     }),
     idea('Fine control', 'Scales for the data, guides for the legend, theme for the rest.', {
-      lang: 'r', code: 'scale_y_log10()                              # few giants, many small\nscale_x_continuous(breaks = c(0, 50), expand = expansion(0))\nscale_colour_brewer(palette = "Dark2")       # categories\nscale_colour_manual(values = c(f = "tomato", m = "navy"))\nscale_fill_viridis_b()                       # numbers in steps\nguides(colour = guide_legend(nrow = 1), size = "none")\ntheme(plot.caption = element_text(face = "italic"),\n      panel.grid.minor = element_blank())\ncoord_polar(theta = "y")                     # bar chart becomes a pie',
+      lang: 'r', code: 'p + scale_y_log10()                           # few giants, many small\np + scale_x_continuous(breaks = c(40, 50), expand = expansion(0))\np + scale_colour_brewer(palette = "Dark2")    # categories\np + scale_colour_manual(values = c(f = "tomato", m = "navy"))\np + guides(colour = guide_legend(order = 1, override.aes = list(size = 5)))\np + labs(caption = "Made up data") +\n  theme(plot.caption = element_text(face = "italic"),\n        panel.grid.minor = element_blank())', data: 'library(ggplot2)\nbirds <- data.frame(sex = c("f", "m"),\n  bill = c(36:43, 44:51, 45:52), mass = c(34:41, 33:40, 46:53) * 100 + c(0, 150, -100, 200))\np <- ggplot(birds, aes(bill, mass, colour = sex)) + geom_point()',
       why: 'element_text, element_line, element_rect, and element_blank() to remove it.', alt: 'theme_set(theme_minimal()) once at the top for all plots.', hood: 'Pies are hard to read: we compare angles badly. Sorted bars nearly always win.',
     }),
     predict('statplots-p2', 'r', 'You want to remove the small grid lines. Which one?', '', ['theme(panel.grid.minor = NULL)', 'theme(panel.grid.minor = element_blank())', 'theme(panel.grid.minor = 0)'], 1, 'element_blank() means: draw nothing here.'),
@@ -175,7 +178,7 @@ export const gapminder: Lesson = {
   id: 'gapminder', title: 'Case: one model per country', blurb: 'snake plot, worst fits, bubble plot', lang: 'r',
   steps: [
     idea('The whole route', 'From a long table to one picture of all models.', {
-      lang: 'r', scene: S.nest, code: 'world |>\n  nest(.by = c(land, part)) |>\n  mutate(\n    model = map(data, \\(d) lm(life ~ I(year - 1960), data = d)),\n    glance = map(model, glance),\n    rsq = map_dbl(glance, "r.squared"))   # a name picks that element',
+      lang: 'r', scene: S.nest, code: 'world |>\n  nest(.by = c(land, part)) |>\n  mutate(\n    model = map(data, \\(d) lm(life ~ I(year - 1960), data = d)),\n    glance = map(model, glance),\n    rsq = map_dbl(glance, "r.squared"))   # a name picks that element', data: 'library(dplyr)\nlibrary(tidyr)\nlibrary(purrr)\nlibrary(broom)\nworld <- tibble(land = rep(c("A", "B", "C"), each = 4), part = rep(c("North", "North", "South"), each = 4),\n  year = rep(c(1960, 1970, 1980, 1990), 3), life = c(50, 55, 61, 64, 40, 52, 45, 47, 60, 61, 64, 65))',
       why: 'One row per country. Data, model and result travel together.', alt: 'world |> split(~land) |> map(\\(d) lm(...)) gives a plain named list.',
       hood: 'map returns a list. map_dbl, map_int, map_chr, map_lgl return vectors and complain if something else comes out.',
     }),
@@ -193,7 +196,7 @@ export const gapminder: Lesson = {
       hints: ['nest(.by = c(land, part)), then map and map_dbl.', 'slice_min(rsq, n = 1) |> pull(land)'], why: 'Keep part outside the nest, because you need it for the colour later.',
     }),
     idea('The snake plot', 'Sort by value, plot as points, colour by group.', {
-      lang: 'r', code: 'fits |>\n  ggplot(aes(x = rsq, y = fct_reorder(land, rsq), colour = part)) +\n  geom_point()\n\n# then look at the worst ones\nworld |>\n  semi_join(slice_min(fits, rsq, n = 9), join_by(land)) |>\n  ggplot(aes(year, life)) + geom_line() + facet_wrap(vars(land))',
+      lang: 'r', code: 'fits |>\n  ggplot(aes(x = rsq, y = fct_reorder(land, rsq), colour = part)) +\n  geom_point(size = 3)\n\n# then look at the worst ones\nworld |>\n  semi_join(slice_min(fits, rsq, n = 1), join_by(land)) |>\n  ggplot(aes(year, life)) + geom_line() + facet_wrap(vars(land))', data: 'library(dplyr)\nlibrary(forcats)\nlibrary(ggplot2)\nworld <- tibble(land = rep(c("A", "B", "C"), each = 4), year = rep(c(1960, 1970, 1980, 1990), 3),\n  life = c(50, 55, 61, 64, 40, 52, 45, 47, 60, 61, 64, 65))\nfits <- tibble(land = c("A", "B", "C"), part = c("North", "North", "South"), rsq = c(0.985, 0.132, 0.953))',
       why: 'You see at once where a straight line fails, and in which region.', alt: 'A histogram of R² if names do not matter.', hood: 'A bad fit is a lead, not a mistake. In real data, wars and epidemics show up here.',
     }),
     code('gapminder-c3', 'r', 'From `fits`, draw the snake plot: rsq on x, land on y sorted by rsq, coloured by part, points. Store in `p`, then print it.', {
@@ -223,11 +226,14 @@ export const linalg: Lesson = {
   id: 'linalg', title: 'Build arrays, do matrix maths', blurb: 'dtype, random, stack, @, inverse, eigen', lang: 'py',
   steps: [
     idea('Arrays from nothing', 'You choose the shape, the content and the number type.', {
-      lang: 'py', code: 'np.zeros((2, 3)); np.ones(4); np.full((2, 2), 7); np.eye(3)\nnp.arange(0, 10, 2)          # step 2, end not included\nnp.linspace(0, 1, 5)         # 5 points, end included\nnp.zeros_like(a)             # same shape as a\nnp.array([1, 2], dtype=np.int8); np.iinfo(np.int8).max   # 127\n\nrng = np.random.default_rng(42)      # seed: same numbers each time\nrng.integers(1, 7, size=100)         # 7 is not included\nrng.normal(0, 1, size=(3, 2)); rng.random(5); rng.choice(a)',
+      lang: 'py', code: 'np.zeros((2, 3)); np.ones(4); np.full((2, 2), 7); np.eye(3)\nnp.arange(0, 10, 2)          # step 2, end not included\nnp.linspace(0, 1, 5)         # 5 points, end included\nnp.zeros_like(np.eye(2))     # same shape as another array\n\nrng = np.random.default_rng(42)      # seed: same numbers each time\nrng.integers(1, 7, size=10)          # 7 is not included\nrng.normal(0, 1, size=(3, 2)); rng.random(3); rng.choice([10, 20, 30])', data: 'import numpy as np',
       why: 'Big data: int8 needs an eighth of the memory of int64.', alt: 'np.empty is fastest, but holds rubbish until you fill it.',
       hood: 'An array has one type. np.array([1, 2.5]) makes both floats. An int8 that goes over 127 starts again at -128.',
     }),
-    predict('linalg-p1', 'py', 'What does this print?', 'a = np.array([120, 10], dtype=np.int8)\nprint(a + a)', ['[240 20]', '[-16 20]', 'Error'], 1, '240 does not fit into int8, so it wraps around: 240 - 256 = -16. Inside arrays you get no warning.'),
+        idea('The type decides what fits', 'One array has one type. NumPy picks the widest, or the one you name.', {
+          lang: 'py', code: 'np.array([1, 2.5]).dtype       # float64: the whole array follows the widest type\nnp.array([1, True]); np.array([1, "a"])\n\nnp.iinfo(np.int8).max          # 127\na = np.array([100, 127], dtype=np.int8)\na + a                          # rolls over. No error!\na.astype(np.int16) + a         # upcast: wide enough\na.nbytes, a.astype(np.int64).nbytes   # 8 times the memory\n\nx = np.array([1, 2, 3])\nx[0] = 9.7                     # cut to 9 without a word', data: 'import numpy as np', why: 'Small types save memory, but numbers that do not fit turn into nonsense.', alt: 'pandas gives each column its own type. Python\'s own whole numbers never overflow.', hood: 'int8 has 8 bits, so 256 different values: -128 to 127. uint8 goes from 0 to 255, which is how pictures are stored.',
+        }),
+    predict('linalg-p1', 'py', 'What does this print?', 'a = np.array([120, 10], dtype=np.int8)\nprint(a + a)', ['[240 20]', '[-16 20]', 'Error'], 1, '240 does not fit into int8, so it wraps around: 240 - 256 = -16. Inside arrays you get no warning.', { data: 'import numpy as np' }),
     code('linalg-c1', 'py', 'Simulate 1,000 rolls of two dice with `rng`: shape (1000, 2), in one call. Then store in `counts` how often each sum appears, from 2 to 12, with `np.unique(..., return_counts=True)`. Keep only the counts.', {
       setup: 'import numpy as np', start: 'rng = np.random.default_rng(1)\nrolls = \ncounts = ', sol: 'rng = np.random.default_rng(1)\nrolls = rng.integers(1, 7, size=(1000, 2))\ncounts = np.unique(rolls.sum(axis=1), return_counts=True)[1]', tests: ['rolls.shape', 'counts'], ban: ['for '],
       walk: ['`integers(1, 7)`: the 7 is never drawn.', '`size=(1000, 2)` gives both dice at once.', '`sum(axis=1)` adds up each pair.', '`np.unique(..., return_counts=True)` returns values and counts. `[1]` takes the counts.'],
@@ -235,7 +241,7 @@ export const linalg: Lesson = {
       hints: ['rng.integers(1, 7, size=(1000, 2))', 'Sum along axis=1, then np.unique with return_counts=True.'], why: 'A thousand experiments in one line.',
     }),
     idea('Reshape and stack', 'Same numbers, new shape.', {
-      lang: 'py', code: 'a.reshape(2, -1)         # -1: work it out yourself\na.ravel(); a.T\na[..., 0]                # ... stands for all the other axes\nnp.vstack([a, b])        # one above the other\nnp.hstack([a, b])        # side by side\nnp.concatenate([a, b], axis=0)\nnp.column_stack([x, y])  # two 1D arrays to two columns\nnp.cumsum(a, axis=0); np.add.reduce(a, axis=0)',
+      lang: 'py', code: 'a = np.arange(6).reshape(2, -1)   # -1: work it out yourself\nb = a * 10\na.ravel(); a.T\na[..., 0]                # ... stands for all the other axes\nnp.vstack([a, b])        # one above the other\nnp.hstack([a, b])        # side by side\nnp.concatenate([a, b], axis=0)\nnp.column_stack([[1, 2], [3, 4]])  # two 1D arrays to two columns\nnp.cumsum(a, axis=0); np.add.reduce(a, axis=0)', data: 'import numpy as np',
       why: 'Images are arrays too: (height, width, colours). img[..., 0] is the red part.', alt: 'np.add.reduce is what np.sum does inside. Every ufunc has it.', hood: 'reshape does not copy. It is a new view of the same memory.',
     }),
     code('linalg-c2', 'py', '`img` is a small image, 0 is white and 1 is ink. Find the first and last **column** with ink, and cut the image there. Store in `crop`.', {
@@ -245,7 +251,7 @@ export const linalg: Lesson = {
       hints: ['Ink per column: sum along axis=0.', 'np.flatnonzero(mask) gives positions. Do not forget + 1.'], why: 'Squash one axis, find the borders, slice.',
     }),
     idea('Linear algebra', '@ is matrix multiplication. * is cell by cell.', {
-      lang: 'py', code: 'A @ B                    # (n, k) @ (k, m) gives (n, m)\nA.T                      # transpose\nnp.linalg.det(A)         # 0 means: no inverse\nnp.linalg.inv(A)\nnp.linalg.solve(A, b)    # solves A x = b, better than inv(A) @ b\nvals, vecs = np.linalg.eig(A)\nnp.outer(x, y)           # every pair multiplied\nnp.diag(A); np.fill_diagonal(A, 0)',
+      lang: 'py', code: 'A = np.array([[2.0, 1.0], [1.0, 3.0]])\nb = np.array([3.0, 5.0])\nA @ A                    # (n, k) @ (k, m) gives (n, m)\nA * A                    # cell by cell, something else\nnp.linalg.det(A)         # 0 means: no inverse\nnp.linalg.inv(A)\nnp.linalg.solve(A, b)    # solves A x = b, better than inv(A) @ b\nvals, vecs = np.linalg.eig(A)\nnp.outer([1, 2], [3, 4]) # every pair multiplied\nnp.diag(A); np.fill_diagonal(A, 0)', data: 'import numpy as np',
       why: 'Regression, PCA and neural networks are mostly this.', alt: 'R: %*%, t(A), solve(A), det(A), eigen(A).', hood: 'An eigenvector only gets longer or shorter under A, never turned. The eigenvalue says by how much.',
     }),
     predict('linalg-p2', 'py', 'A has shape (3, 2), B has shape (2, 4). What is the shape of A @ B?', '', ['(3, 4)', '(2, 2)', 'Error'], 0, 'The inner numbers must match (2 and 2) and disappear. The outer ones stay.'),
@@ -271,17 +277,21 @@ export const linalg: Lesson = {
     card('linalg-k4', 'NumPy: reproducible random numbers', 'rng = np.random.default_rng(42), then rng.integers(...), rng.normal(...)'),
     card('linalg-k5', 'NumPy: each pair of a symmetric matrix once', 'i, j = np.triu_indices(n, k=1); S[i, j]'),
     oral('linalg-k6', 'Why does the dtype matter?', 'It decides memory, range and precision. Small types save space, but wrap around without warning when a value is too large. Text in an array makes everything text.'),
-  ],
+        card('linalg-k9', 'NumPy: np.int8(127) plus 1', '-128. The type is full and rolls over. Use a wider type, such as int16.'),
+      ],
 }
 
 export const index: Lesson = {
   id: 'index', title: 'The index', blurb: 'alignment, MultiIndex, stack, apply', lang: 'py',
   steps: [
     idea('A Series is values with labels', 'Like an array and a dict in one.', {
-      lang: 'py', code: 's = pd.Series([3, 5], index=["a", "b"], name="qty")\ns["a"]; s.iloc[0]; "a" in s        # in looks at labels!\ns.index, s.to_numpy()\npd.Series({"a": 3, "b": 5})\n\ndf.set_index("name"); df.reset_index()\ndf.rename(columns={"kg": "weight"}); df.drop(columns=["note"])\ndf.reindex(["a", "b", "z"])         # new label z gets NaN',
+      lang: 'py', code: 's = pd.Series([3, 5], index=["a", "b"], name="qty")\ns["a"]; s.iloc[0]\n"a" in s, 3 in s           # in looks at labels!\ns.index; s.to_numpy()\ns.index.is_unique\n\ndf.set_index("name")\ndf.rename(columns={"kg": "weight"}); df.drop(columns=["note"])\ns.reindex(["a", "b", "z"])         # new label z gets NaN', data: 'import pandas as pd\ndf = pd.DataFrame({"name": ["Rex", "Mio"], "kg": [30, 4], "note": ["ok", "ok"]})',
       why: 'Labels travel with the values when you sort or filter.', alt: 'dplyr has no index. There, a key is a normal column.', hood: 'An Index cannot be changed in place, so it can be shared safely.',
     }),
-    predict('index-p1', 'py', 'What is the result?', 'a = pd.Series([1, 2], index=["x", "y"])\nb = pd.Series([10, 20], index=["y", "z"])\nprint(a + b)', ['x 11, y 22', 'x NaN, y 12, z NaN', 'Error'], 1, 'pandas matches labels, not positions. Only y is on both sides. Use a.add(b, fill_value=0) to keep the others.'),
+        idea('Maths lines up by label', 'pandas adds what has the same label, not what has the same position.', {
+          lang: 'py', code: 'a = pd.Series({"x": 1, "y": 2})\nb = pd.Series({"y": 10, "z": 20})\na + b                      # only y is in both. The rest: NaN\na.add(b, fill_value=0)     # missing counts as 0\na.to_numpy() + b.to_numpy()   # by position, labels ignored\na.rdiv(1)                  # 1 / a\n\ndf - df.iloc[0]            # each row minus the first one\ndf.sub(df["tea"], axis=0)  # each column minus the tea column', data: 'import pandas as pd\ndf = pd.DataFrame({"tea": [1, 2], "oats": [5, 9]}, index=["jan", "feb"])', why: 'Tables in a different order still add up correctly. But unexpected NaN often means: the labels differ.', alt: 'add, sub, mul and div are methods for + - * /. They take fill_value and axis.', hood: 'R works by position and recycles. Here the result holds every label from both sides.',
+        }),
+    predict('index-p1', 'py', 'What is the result?', 'a = pd.Series([1, 2], index=["x", "y"])\nb = pd.Series([10, 20], index=["y", "z"])\nprint(a + b)', ['x 11, y 22', 'x NaN, y 12, z NaN', 'Error'], 1, 'pandas matches labels, not positions. Only y is on both sides. Use a.add(b, fill_value=0) to keep the others.', { data: 'import pandas as pd' }),
     code('index-c1', 'py', 'Add the stock of two shops. An item that only one shop has should keep its number. Store in `total` as whole numbers, highest first.', {
       setup: 'import pandas as pd\nnorth = pd.Series({"tea": 4, "bun": 7})\nsouth = pd.Series({"bun": 2, "jam": 5})', start: 'total = ', sol: 'total = north.add(south, fill_value=0).astype(int).sort_values(ascending=False)', tests: ['total'],
       walk: ['`north + south` would give NaN for tea and jam.', '`.add(south, fill_value=0)` treats a missing side as 0.', 'The result is float, because pandas had to prepare for NaN. `astype(int)` turns it back.', '`sort_values` keeps the labels attached.'],
@@ -289,7 +299,7 @@ export const index: Lesson = {
       hints: ['There is a method for + with an option: .add(...)', 'fill_value=0'], why: 'Alignment protects you from mixing up rows, and fill_value decides about gaps.',
     }),
     idea('Two levels', 'Grouping by two columns gives an index with two levels.', {
-      lang: 'py', scene: S.wider, code: 'g = df.groupby(["shop", "year"])["eur"].sum()\ng.loc["Aldo"]              # all years of Aldo\ng.loc[("Aldo", 2026)]      # one value\ng.unstack()                # inner level to columns\ng.unstack(level=0)         # outer level instead\nwide.stack()               # back again\ng.swaplevel().sort_index(); g.reset_index()',
+      lang: 'py', scene: S.wider, code: 'g = df.groupby(["shop", "year"])["eur"].sum()\ng.loc["Aldo"]              # all years of Aldo\ng.loc[("Aldo", 2026)]      # one value\ng.unstack()                # inner level to columns\ng.unstack(level=0)         # outer level instead\ng.unstack().stack()        # back again\ng.swaplevel().sort_index()\ng.reset_index()', data: 'import pandas as pd\ndf = pd.DataFrame({"shop": ["Aldo", "Aldo", "Bea", "Bea"], "year": [2025, 2026, 2025, 2026], "eur": [5, 7, 3, 4]})',
       why: 'unstack turns a long result into a readable table.', alt: 'pivot_table does group and unstack in one go.', hood: 'stack moves columns down into the index, unstack moves the index up into columns.',
     }),
     code('index-c2', 'py', 'Mean tip per `day` and `time`, with day as rows and time as columns, 0 where there is no data. Use groupby and `unstack`. Store in `tab`. Then store in `fri` the value for Fri at Dinner.', {
@@ -299,7 +309,7 @@ export const index: Lesson = {
       hints: ['groupby(["day", "time"])["tip"].mean()', '.unstack(fill_value=0)'], why: 'The last group key becomes the columns.',
     }),
     idea('apply, and quick looks', 'apply runs your function per column, or per row.', {
-      lang: 'py', code: 'df.apply(lambda c: c.max() - c.min())          # per column\ndf.apply(lambda r: r["a"] * r["b"], axis=1)    # per row, slow\ndf.describe(); df["x"].nunique(); df["x"].unique()\ndf.isna().sum(); df.nsmallest(3, "x")\ndf.fillna({"x": 0, "y": "none"}); df["x"].bfill()\ncodes, names = pd.factorize(df["shop"])         # text to 0, 1, 2\ndf.to_csv("out.csv", index=False)',
+      lang: 'py', code: 'df[["a", "b"]].apply(lambda c: c.max() - c.min())   # per column\ndf.apply(lambda r: r["a"] * r["b"], axis=1)    # per row, slow\ndf["a"] * df["b"]                              # the same, fast\ndf.describe(); df["a"].nunique(); df["a"].unique()\ndf.isna().sum(); df.nsmallest(2, "a")\ncodes, names = pd.factorize(df["shop"])         # text to 0, 1, 2\ndf.to_csv("out.csv", index=False)\nprint(open("out.csv").read())', data: 'import pandas as pd\ndf = pd.DataFrame({"shop": ["x", "y", "x"], "a": [1, 2, 5], "b": [10, 20, 30]})',
       why: 'Only use apply with axis=1 when there is no column version.', alt: 'df["a"] * df["b"] is much faster than the second line.', hood: 'factorize numbers the values in order of appearance. Useful to build a matrix.',
     }),
     predict('index-p2', 'py', 'What does df.apply(f, axis=1) hand to f?', '', ['One column at a time', 'One row at a time'], 1, 'Like in NumPy, axis=1 runs along the columns, so you get one row at a time.'),
@@ -324,5 +334,6 @@ export const index: Lesson = {
     card('index-k4', 'pandas: how many different values in x?', 'df["x"].nunique()'),
     card('index-k5', 'pandas: text labels to whole numbers', 'codes, names = pd.factorize(s)'),
     oral('index-k6', 'What does "data alignment" mean in pandas?', 'Operations between two objects match labels, not positions. Labels on only one side give NaN. That avoids mixing up rows, but it surprises you when the indexes differ.'),
-  ],
+        card('index-k9', 'pandas: a + b gives NaN. Why?', 'The labels differ. pandas adds by label. Use a.add(b, fill_value=0), or check the index.'),
+      ],
 }

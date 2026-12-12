@@ -468,4 +468,18 @@ Joins two tables on a key column.
 > a.merge(b, on="id", how="left")
 = For every row on the left it looks up the rows with the same key on the right. Two partners give two rows.
 ! Say validate="one_to_one" if keys must be unique. Then pandas checks it for you.
+
+# pipe => df.pipe(clean)
+Calls your own function with the table, inside a chain.
+> def clean(d): return d.dropna()
+> df = pd.DataFrame({"x": [1, None, 3]})
+> df.pipe(clean)
+= df.pipe(clean) is the same as clean(df). But it reads from left to right.
+
+# astype => df.astype({"id": str})
+Converts columns to another type.
+> df = pd.DataFrame({"id": [7, 8], "eur": ["1", "2"]})
+> df.astype({"id": str, "eur": int}).dtypes
+= You get a new table. The old one keeps its types.
+! One value that does not fit raises an error. pd.to_numeric with errors="coerce" turns it into NaN.
 `

@@ -8,12 +8,12 @@ export const ch7: Chapter = {
       id: 'hashing', title: 'Big O and hash maps', blurb: 'the "have I seen this?" pattern', lang: 'py',
       steps: [
         idea('Big O: what if the input doubles?', 'O(n): twice the time. O(n²): four times. O(log n): one extra step.', {
-          lang: 'py', code: 'for x in a:            # n rounds\n    if x in b_list:    # up to n looks each  -> O(n * n)\n\nb_set = set(b_list)    # O(n) once\nfor x in a:\n    if x in b_set:     # 1 look             -> O(n)',
+          lang: 'py', code: 'from time import perf_counter\n\ndef seconds(box, looks=300):\n    start = perf_counter()\n    for i in range(looks):\n        -1 in box              # not there: the worst case\n    return round(perf_counter() - start, 4)\n\nfor n in [10_000, 20_000, 40_000]:\n    print(n, "list:", seconds(list(range(n))), " set:", seconds(set(range(n))))',
           why: 'For 100,000 items: 10 billion steps or 100,000. Hours or an instant.', alt: 'For 20 items nobody cares. Keep it simple then.', hood: 'A nested loop over the same data is the warning sign. Ask: can a set or a dict replace the inner loop?',
         }),
-        predict('hashing-p1', 'py', 'How does the time grow?', 'def f(xs):\n    xs = sorted(xs)\n    for x in xs:\n        print(x)', ['O(n)', 'O(n log n)', 'O(n²)'], 1, 'Sorting costs n log n, the loop n. The bigger one wins.'),
+        predict('hashing-p1', 'py', 'How does the time grow?', 'def f(xs):\n    xs = sorted(xs)\n    for x in xs:\n        print(x)\n\nf([3, 1, 2])', ['O(n)', 'O(n log n)', 'O(n²)'], 1, 'Sorting costs n log n, the loop n. The bigger one wins.'),
         idea('Two sum: remember what you have seen', 'For each number, ask: is the missing part already in my notes?', {
-          lang: 'py', scene: S.twoSum, code: 'seen = {}\nfor i, x in enumerate(nums):\n    if target - x in seen:\n        return [seen[target - x], i]\n    seen[x] = i',
+          lang: 'py', scene: S.twoSum, code: 'def two_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        print("at", x, "need", target - x, "seen", seen)\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n\ntwo_sum([3, 8, 2, 7], 10)',
           why: 'Your quiz answer had the right idea. A dict makes the check instant.', alt: 'If the list is sorted, two pointers do it without extra memory.', hood: 'Check first, store after. So a number never pairs with itself.',
         }),
         code('hashing-c1', 'py', 'Write `two_sum(nums, target)`: the positions of the two numbers that add up to target, smaller position first. Return [] if there are none. One loop only.', {
@@ -45,7 +45,7 @@ export const ch7: Chapter = {
       id: 'pointers', title: 'Two pointers', blurb: 'two fingers on a sorted list', lang: 'py',
       steps: [
         idea('Two fingers moving towards each other', 'In a sorted list you always know which one to move.', {
-          lang: 'py', scene: S.twoPointers, code: 'left, right = 0, len(a) - 1\nwhile left < right:\n    s = a[left] + a[right]\n    if s == target: return left, right\n    if s < target: left += 1\n    else: right -= 1',
+          lang: 'py', scene: S.twoPointers, code: 'def pair(a, target):            # a is sorted\n    left, right = 0, len(a) - 1\n    while left < right:\n        s = a[left] + a[right]\n        print(a[left], "+", a[right], "=", s)\n        if s == target:\n            return left, right\n        if s < target:\n            left += 1           # too small: bigger left\n        else:\n            right -= 1          # too big: smaller right\n\npair([1, 3, 4, 8, 11], 11)',
           why: 'One pass and no extra memory.', alt: 'A hash map if the list is not sorted and you need the original positions.', hood: 'Sum too small? Only a bigger left number can help. So every pair with the old left is ruled out at once.',
         }),
         code('pointers-c1', 'py', 'Write `is_palindrome(s)`: True if it reads the same both ways, ignoring case and anything that is not a letter or digit. Use two pointers.', {
@@ -77,7 +77,7 @@ export const ch7: Chapter = {
       id: 'window', title: 'Sliding window', blurb: 'longest, shortest, best stretch', lang: 'py',
       steps: [
         idea('Do not recompute, adjust', 'Add what comes in, drop what goes out.', {
-          lang: 'py', scene: S.slide, code: '# window that grows and shrinks\nleft = 0\nfor right, x in enumerate(xs):\n    add(x)\n    while window_is_invalid():\n        remove(xs[left]); left += 1\n    best = max(best, right - left + 1)',
+          lang: 'py', scene: S.slide, code: '# longest stretch with a sum of at most 8\nxs = [3, 1, 6, 2, 1, 4]\nleft = total = best = 0\nfor right, x in enumerate(xs):\n    total += x                  # take one in\n    while total > 8:            # too much: let go on the left\n        total -= xs[left]\n        left += 1\n    best = max(best, right - left + 1)\n    print(xs[left:right + 1], "sum", total, "best", best)',
           why: 'Each item enters once and leaves once. So it is O(n), even with a while inside.', alt: 'pandas: s.rolling(3).sum() for fixed windows.', hood: 'Trigger words: "longest", "shortest" or "best" together with "in a row" or "substring".',
         }),
         code('window-c1', 'py', 'Write `best_sum(xs, k)`: the highest sum of k neighbours. Do not add up each window from scratch.', {
@@ -109,7 +109,7 @@ export const ch7: Chapter = {
       id: 'stacks', title: 'Stacks and queues', blurb: 'last in first out, and the other one', lang: 'py',
       steps: [
         idea('A stack: only the top matters', 'Like plates. Last one on, first one off.', {
-          lang: 'py', scene: S.stack, code: 'stack = []\nstack.append(x)   # put on top\nstack.pop()       # take from top\nstack[-1]         # look at the top\n\nfrom collections import deque\nq = deque(); q.append(x); q.popleft()   # queue',
+          lang: 'py', scene: S.stack, code: 'stack = []\nstack.append("a")   # put on top\nstack.append("b")\nstack[-1]           # look at the top\nstack.pop()         # take from top\n\nfrom collections import deque\nq = deque(["a", "b"])\nq.append("c")\nq.popleft()         # a queue: first in, first out',
           why: 'Use it when the newest open thing must be closed first: brackets, undo, nested calls.', alt: 'A queue (deque) for "in order of arrival".', hood: 'list.pop(0) shifts every other item: O(n). deque.popleft() is O(1).',
         }),
         code('stacks-c1', 'py', 'Write `valid(s)`: True if all brackets ()[]{} are closed in the right order.', {
@@ -135,7 +135,7 @@ export const ch7: Chapter = {
       id: 'search', title: 'Binary search and heaps', blurb: 'halve it, or keep the top k', lang: 'py',
       steps: [
         idea('Throw away half each time', 'A sorted million takes 20 looks.', {
-          lang: 'py', scene: S.binary, code: 'lo, hi = 0, len(a) - 1\nwhile lo <= hi:\n    mid = (lo + hi) // 2\n    if a[mid] == x: return mid\n    if a[mid] < x: lo = mid + 1\n    else: hi = mid - 1\nreturn -1',
+          lang: 'py', scene: S.binary, code: 'def where(a, x):\n    lo, hi = 0, len(a) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        print("look at", a[mid], "in", a[lo:hi + 1])\n        if a[mid] == x:\n            return mid\n        if a[mid] < x:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n\nwhere([1, 3, 4, 8, 11, 15, 20], 11)',
           why: 'One look removes half the options.', alt: 'from bisect import bisect_left does it for you. For unsorted data use a set.', hood: 'The + 1 and - 1 matter. Without them lo and hi can stand still, and the loop never ends.',
         }),
         code('search-c1', 'py', 'Write `find(a, x)`: the position of x in the sorted list a, or -1. Binary search by hand.', {
@@ -151,7 +151,7 @@ export const ch7: Chapter = {
           ask: [['Why hi = mid and not mid - 1?', ['mid works and might be the answer', 'Habit'], 0, 'Do not throw away a working answer.'], ['What does (7 + 3) // 4 compute?', ['7 / 4 rounded up', '7 / 4 rounded down'], 0, '(p + s - 1) // s rounds up without floats. -(-p // s) does too.']],
         }),
         idea('A heap always knows the smallest', 'Not sorted, but the minimum is always at the front.', {
-          lang: 'py', code: 'import heapq\nh = []\nheapq.heappush(h, 5)\nheapq.heappop(h)          # smallest\nheapq.nlargest(3, xs)\nheapq.nlargest(3, xs, key=len)',
+          lang: 'py', code: 'import heapq\nh = []\nfor n in [5, 2, 8, 1]:\n    heapq.heappush(h, n)\nh[0]                      # smallest, always in front\nheapq.heappop(h)          # take it out\nh\nheapq.nlargest(2, [4, 9, 1, 7])\nheapq.nlargest(1, ["tea", "coffee"], key=len)',
           why: 'For the top k of a huge stream you only keep k items.', alt: 'sorted(xs)[-k:] for small data.', hood: 'push and pop cost O(log n). For the largest first, push the negative.',
         }),
         predict('search-p1', 'py', 'Top 10 of 10 million numbers that arrive one by one. Best tool?', '', ['Sort everything at the end', 'A heap with 10 items', 'A dict'], 1, 'Memory for 10 items instead of 10 million.'),
@@ -172,7 +172,7 @@ export const ch7: Chapter = {
       id: 'recursion', title: 'Recursion and backtracking', blurb: 'solve a smaller one, try and undo', lang: 'py',
       steps: [
         idea('Trust the smaller call', 'Say what to do with the smallest case. Then use the answer for something smaller.', {
-          lang: 'py', scene: S.recursion, code: 'def f(n):\n    if n <= 1:          # base case\n        return 1\n    return n * f(n - 1) # smaller problem',
+          lang: 'py', scene: S.recursion, code: 'def f(n):\n    print("  " * (4 - n) + f"f({n})")\n    if n <= 1:          # base case\n        return 1\n    return n * f(n - 1) # smaller problem\n\nf(4)',
           why: 'Perfect for things that contain themselves: folders, nested lists, trees.', alt: 'A loop for simple chains. Python stops at about 1,000 calls deep.', hood: 'Every open call waits on the call stack with its own variables.',
         }),
         predict('recursion-p1', 'py', 'What happens?', 'def f(n):\n    return n + f(n - 1)\n\nf(3)', ['6', '0', 'RecursionError'], 2, 'No base case, so it never stops: 3, 2, 1, 0, -1, ...'),
@@ -183,7 +183,7 @@ export const ch7: Chapter = {
           ask: [['What if you used append instead of extend?', ['Nothing changes', 'The inner lists stay nested'], 1, 'append puts the list in as one item.'], ['A folder with folders: which shape of code do you need?', ['The same one', 'Two nested loops'], 0, 'Files are the plain items, folders are the lists.']],
         }),
         idea('Backtracking: choose, go on, undo', 'Try every option, but stop early when it cannot work.', {
-          lang: 'py', code: 'def go(path, rest):\n    if done(path):\n        out.append(path[:])    # copy!\n        return\n    for choice in rest:\n        path.append(choice)    # choose\n        go(path, ...)          # go on\n        path.pop()             # undo',
+          lang: 'py', code: 'out = []\ndef go(path, rest):\n    if not rest:               # nothing left: one order is ready\n        out.append(path[:])    # copy!\n        return\n    for i, choice in enumerate(rest):\n        path.append(choice)                  # choose\n        go(path, rest[:i] + rest[i + 1:])    # go on\n        path.pop()                           # undo\n\ngo([], ["a", "b", "c"])',
           why: 'One list is reused for all paths. Undo brings it back to how it was.', alt: 'itertools.permutations and combinations when there is no extra rule.', hood: 'Without path[:] you store the same list many times, and it is empty at the end. That is lesson one: names and copies.',
         }),
         code('recursion-c2', 'py', 'Write `subsets(xs)`: all subsets of xs, sorted with `sorted()` at the end. Use backtracking, no itertools.', {
@@ -209,7 +209,7 @@ export const ch7: Chapter = {
       id: 'graphs', title: 'Grids and graphs', blurb: 'BFS, DFS, shortest path', lang: 'py',
       steps: [
         idea('BFS spreads like water', 'Use a queue, and mark what you have visited.', {
-          lang: 'py', scene: S.bfs, code: 'from collections import deque\nq = deque([(start, 0)]); seen = {start}\nwhile q:\n    node, d = q.popleft()\n    if node == goal: return d\n    for nb in neighbours(node):\n        if nb not in seen:\n            seen.add(nb)\n            q.append((nb, d + 1))',
+          lang: 'py', scene: S.bfs, code: 'from collections import deque\nnear = {"A": ["B", "C"], "B": ["D"], "C": ["D", "E"], "D": ["F"], "E": ["F"], "F": []}\n\ndef steps(start, goal):\n    q = deque([(start, 0)])\n    seen = {start}\n    while q:\n        node, d = q.popleft()\n        print(node, "after", d, "steps")\n        if node == goal:\n            return d\n        for nb in near[node]:\n            if nb not in seen:\n                seen.add(nb)\n                q.append((nb, d + 1))\n\nsteps("A", "F")',
           why: 'Near things come first. So the first arrival is the shortest way.', alt: 'DFS (recursion or a stack) when you only need "is it connected?" or "how many groups?".', hood: 'Mark as seen when you add, not when you take out. Otherwise the same node joins the queue many times.',
         }),
         code('graphs-c1', 'py', 'Write `shortest(grid)`: the fewest steps from top left to bottom right. "." is free, "#" is a wall, moves go up, down, left, right. Return -1 if there is no way.', {
@@ -242,7 +242,7 @@ export const ch7: Chapter = {
       id: 'dp', title: 'Dynamic programming', blurb: 'save answers, reuse them', lang: 'py',
       steps: [
         idea('Never solve the same thing twice', 'Big answer from small answers, saved in a table.', {
-          lang: 'py', scene: S.dp, code: 'ways = [1, 1]\nfor i in range(2, n + 1):\n    ways.append(ways[i - 1] + ways[i - 2])\n\n# or top-down\nfrom functools import cache\n@cache\ndef ways(i):\n    return 1 if i <= 1 else ways(i - 1) + ways(i - 2)',
+          lang: 'py', scene: S.dp, code: 'ways = [1, 1]\nfor i in range(2, 7):\n    ways.append(ways[i - 1] + ways[i - 2])\n    print(i, ways)\n\n# or top-down\nfrom functools import cache\n@cache\ndef climb(i):\n    return 1 if i <= 1 else climb(i - 1) + climb(i - 2)\n\nclimb(50)          # at once. Try it without @cache: n = 25 is already slow',
           why: 'Plain recursion needs over a trillion calls for n = 60. With saved answers it needs 60.', alt: 'Start with recursion plus @cache. It is the easiest way to find the rule.', hood: 'Three questions: What does dp[i] mean? How does it follow from earlier ones? What are the easy cases?',
         }),
         code('dp-c1', 'py', 'Write `climb(n)`: the number of ways to climb n stairs, taking 1, 2 or **3** at a time.', {

@@ -134,13 +134,13 @@ $ git restore --staged notes.R   # take it out of staging, keep the changes
 = It copies the stored version over the one in your folder.
 ! Work that you never committed or staged is gone for good.
 
-# fork => {{fork}} an exercise
+# fork => Do not {{fork}} it
 Your own copy of a repository on the server.
 $ # 1. press Fork on the website
 $ git clone <address of your fork>
 = It remembers where it came from, so you can offer your changes back with a merge request. Your pushes go to your copy, not to the original.
 
-# git clone => {{clone}} your fork
+# git clone => {{clone}} it, commit
 Copies a whole repository with its history to your computer.
 $ git clone git@server:me/exercise.git
 $ cd exercise

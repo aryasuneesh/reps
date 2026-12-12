@@ -6,10 +6,14 @@ export interface Scene { rows: number; cols: number; steps: { say: string; cells
 
 export interface Idea {
   t: 'idea'; title: string; say: string; lang?: Lang; code?: string
+  /** Run before the snippet, so that it works on its own. `still`: not for running (shell, config). */
+  data?: string; still?: boolean
   scene?: Scene; lab?: 'ggplot' | 'regex'
   why?: string; alt?: string; hood?: string
 }
-export interface Predict { t: 'predict'; id: string; lang: Lang; q: string; code?: string; opts: string[]; a: number; why: string }
+export interface Predict { t: 'predict'; id: string; lang: Lang; q: string; code?: string; opts: string[]; a: number; why: string; data?: string; still?: boolean }
+/** Can this snippet run? Comments alone (shell, Markdown) cannot. */
+export const runs = (s: Idea | Predict) => !!s.code && !s.still && s.code.split('\n').some((l) => l.trim() && l.trim()[0] !== '#')
 export interface Code {
   t: 'code'; id: string; lang: Lang; q: string
   setup?: string; start?: string; sol: string; tests?: string[]
@@ -26,7 +30,7 @@ export interface Chapter { id: string; title: string; tone: 'a' | 'b' | 'c' | 'd
 export interface Project { id: string; title: string; lang: string; hours: string; pitch: string; data: string; steps: string[]; stretch: string; talk: string }
 
 export const idea = (title: string, say: string, rest: Omit<Idea, 't' | 'title' | 'say'> = {}): Idea => ({ t: 'idea', title, say, ...rest })
-export const predict = (id: string, lang: Lang, q: string, code: string, opts: string[], a: number, why: string): Predict => ({ t: 'predict', id, lang, q, code, opts, a, why })
+export const predict = (id: string, lang: Lang, q: string, code: string, opts: string[], a: number, why: string, more: Pick<Predict, 'data' | 'still'> = {}): Predict => ({ t: 'predict', id, lang, q, code, opts, a, why, ...more })
 export const code = (id: string, lang: Lang, q: string, rest: Omit<Code, 't' | 'id' | 'lang' | 'q'>): Code => ({ t: 'code', id, lang, q, ...rest })
 export const card = (id: string, f: string, b: string): Card => ({ id, f, b })
 /** A question to answer out loud, as in the oral exam. */

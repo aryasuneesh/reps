@@ -1,11 +1,12 @@
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { byId, langAt, scan, type Entry } from '../content/gloss'
+import { byId, langAt, needs, scan, type Entry } from '../content/gloss'
 import results from '../content/gloss/out.json'
 import type { Lang } from '../engine/types'
 import { CodeView } from './bits'
+import { Try } from './try'
 
-type Out = { text?: string; plot?: boolean }
+type Out = { text?: string; plot?: boolean; libs?: string }
 interface Open { trigger: HTMLElement; box: () => HTMLElement | null; close: () => void }
 
 /** The open pop-ups, from the first one to the one inside it, and so on. */
@@ -59,12 +60,12 @@ function Term({ entry, children }: { entry: Entry; children: string }) {
       <span ref={trigger} className={look} role="button" tabIndex={0} aria-haspopup="dialog" aria-expanded={!!open}
         onClick={(e) => { e.stopPropagation(); if (open === 'pin') hide(); else show('pin') }}
         onKeyDown={(e) => { if (e.target === trigger.current && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); show('pin', true) } }}>{children}</span>
-      {open && createPortal(<Popup entry={entry} path={path} trigger={trigger} box={box} pinned={open === 'pin'} onClose={hide} />, document.body)}
+      {open && createPortal(<Popup entry={entry} path={path} trigger={trigger} box={box} pinned={open === 'pin'} onClose={hide} onPin={() => setOpen('pin')} />, document.body)}
     </span>
   )
 }
 
-function Popup({ entry: e, path, trigger, box, pinned, onClose }: { entry: Entry; path: string[]; trigger: React.RefObject<HTMLSpanElement | null>; box: React.RefObject<HTMLDivElement | null>; pinned: boolean; onClose: () => void }) {
+function Popup({ entry: e, path, trigger, box, pinned, onClose, onPin }: { entry: Entry; path: string[]; trigger: React.RefObject<HTMLSpanElement | null>; box: React.RefObject<HTMLDivElement | null>; pinned: boolean; onClose: () => void; onPin: () => void }) {
   const [at, setAt] = useState<CSSProperties>({ visibility: 'hidden' })
   const out = (results as Record<string, Out>)[e.id]
   useLayoutEffect(() => {
@@ -85,15 +86,16 @@ function Popup({ entry: e, path, trigger, box, pinned, onClose }: { entry: Entry
   const text = (t: string) => <Gloss text={t} lang={e.lang} />
   return (
     <Path.Provider value={[...path, e.id]}>
-      <div ref={box} className={`pop${pinned ? ' pinned' : ''}`} style={{ ...at, zIndex: 100 + path.length }} role="dialog" aria-label={e.title} tabIndex={-1} onClick={(x) => x.stopPropagation()}>
+      <div ref={box} className={`pop${pinned ? ' pinned' : ''}`} style={{ ...at, zIndex: 100 + path.length }} role="dialog" aria-label={e.title} tabIndex={-1} onClick={(x) => x.stopPropagation()} onPointerDown={onPin}>
         <div className="pop-head">
           <div>{path.length > 0 && <small>{path.map((id) => byId.get(id)!.title).join(' › ')} ›</small>}<b className={codeLike(e.title) ? 'mono' : ''}>{e.title}</b></div>
           <button className="pop-x" onClick={onClose} aria-label={path.length ? 'Back' : 'Close'}>{path.length ? '←' : '✕'}</button>
         </div>
         <p>{text(e.what)}</p>
-        {e.code && <CodeView lang={e.lang} code={e.code} />}
-        {out?.text && <pre className="pop-out" aria-label="Result">{out.text}</pre>}
-        {out?.plot && <img className="pop-plot" src={`./gloss/${e.id}.png`} width={600} height={375} alt={`Plot made by the code: ${e.what}`} />}
+        {e.code && (e.run ? <Try lang={e.lang} code={e.code} bare data={needs(e, out?.libs)} before={<>
+          {out?.text && <pre className="pop-out" aria-label="Result">{out.text}</pre>}
+          {out?.plot && <img className="pop-plot" src={`./gloss/${e.id}.png`} width={600} height={375} alt={`Plot made by the code: ${e.what}`} />}
+        </>} /> : <CodeView lang={e.lang} code={e.code} />)}
         {e.how && <p><strong>How it works.</strong> {text(e.how)}</p>}
         {e.trap && <p className="pop-trap"><strong>Watch out.</strong> {text(e.trap)}</p>}
       </div>

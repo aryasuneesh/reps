@@ -50,6 +50,18 @@ async function go(webR: any, setup: string, job: Job): Promise<RunResult> {
   const res: RunResult = { out: '', error: null, results: [], figs: [] }
   const shelter = await new webR.Shelter()
   try {
+    if (job.demo) {
+      const a = await new shelter.RList({ setup, code: job.code })
+      const cap = await shelter.captureR('.demo(a$setup, a$code)', { env: { a }, captureGraphics: { width: 560, height: 380, bg: 'white' }, throwJsException: true })
+      const v: string[] = await cap.result.toArray(), figs: string[] = await Promise.all(cap.images.map(b64))
+      if (v[0] === 'ERR') { res.error = { type: 'Error', msg: v[1] }; return res }
+      res.rows = []
+      for (let i = 0; i < v.length; i += 6) res.rows.push({
+        from: +v[i], to: +v[i + 1], out: v[i + 2], err: v[i + 3], figs: v[i + 5] === 'TRUE' ? figs.splice(0, 1) : [],
+        vars: v[i + 4] ? v[i + 4].split('\u241e').map((x) => { const [n, val, old] = x.split('\u241f'); return { n, v: val, note: '', old: old === 'TRUE' } }) : [],
+      })
+      return res
+    }
     const env = await new shelter.REnvironment({})
     if (setup) await webR.evalRVoid(`suppressWarnings(suppressMessages({${setup}\n}))`, { env })
     try {

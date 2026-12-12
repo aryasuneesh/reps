@@ -31,7 +31,7 @@ export const ch4: Chapter = {
       id: 'tidy', title: 'Import and tidy', blurb: 'readr, column types, splitting columns', lang: 'r',
       steps: [
         idea('Tidy: one row per thing, one column per fact', 'Most cleaning is getting to that shape.', {
-          lang: 'r', scene: S.separate, code: 'df |> separate_wider_delim(code, delim = "_", names = c("land", "age"))\ndf |> separate_longer_delim(tags, delim = ";")  # one row per tag',
+          lang: 'r', scene: S.separate, code: 'df <- tibble(code = c("LU_31", "FR_25"), tags = c("a;b", "c"))\ndf |> separate_wider_delim(code, delim = "_", names = c("land", "age"))\ndf |> separate_longer_delim(tags, delim = ";")  # one row per tag', data: 'library(tidyr)',
           why: 'Every tidyverse function expects this shape. Tidy once, then everything fits.', alt: 'wider makes new columns, longer makes new rows.',
           hood: 'New columns are still text. Convert with as.integer() or similar.',
         }),
@@ -42,7 +42,7 @@ export const ch4: Chapter = {
           ask: [['One row is "LU" without a dash. What happens?', ['You get NA', 'Error that tells you about it', 'The row is dropped'], 1, 'It stops on purpose. Add too_few = "align_start" to fill with NA instead.'], ['One cell holds "jazz;rock". You want one row per genre. Which one?', ['separate_wider_delim', 'separate_longer_delim'], 1, 'More rows means longer.']],
         }),
         idea('Tell readr the column types', 'It guesses from the data. Check the guess, then fix it in code.', {
-          lang: 'r', code: 'library(readr)\nread_csv("fat.csv",\n  col_types = cols(\n    id = col_integer(),\n    start = col_date("%m/%d/%Y"),\n    weight = col_skip()),\n  na = c("", "NA", "-"))\nproblems(df)   # what could not be read',
+          lang: 'r', code: 'df <- read_csv("fat.csv",\n  col_types = cols(\n    id = col_integer(),\n    start = col_date("%m/%d/%Y"),\n    weight = col_skip()),\n  na = c("", "NA", "-"))\n\nbad <- read_csv("fat.csv", col_types = "icd")   # i, c, d: one letter per column\nproblems(bad)   # what could not be read', data: 'library(readr)\nwriteLines(c("id,start,weight", "1,09/15/2026,70", "2,09/25/2026,-"), "fat.csv")',
           why: 'A wrong guess today becomes a strange bug next week.', alt: 'Shorthand: col_types = "iD-" for integer, date, skip. read_delim() guesses the separator. read_excel(path, sheet = 2) for Excel.',
           hood: '%d/%m/%Y is day first, %m/%d/%Y is month first. Both fit 03/04/2026, so R cannot warn you.',
         }),
@@ -71,11 +71,11 @@ export const ch4: Chapter = {
       id: 'verbs', title: 'The five verbs', blurb: 'filter, select, mutate, arrange, summarise', lang: 'r',
       steps: [
         idea('One verb, one job', 'Data goes in, data comes out. So verbs chain with |>.', {
-          lang: 'r', code: 'orders |>\n  filter(qty > 1) |>             # rows\n  select(shop, qty, price) |>    # columns\n  mutate(total = qty * price) |> # new column\n  arrange(desc(total))           # order',
+          lang: 'r', code: 'orders    # the data\norders |>\n  filter(qty > 1) |>             # rows\n  select(shop, qty, price) |>    # columns\n  mutate(total = qty * price) |> # new column\n  arrange(desc(total))           # order\norders    # unchanged: verbs return a new table', data: 'library(dplyr)\norders <- tibble(\n  shop = c("Aldo", "Bea", "Aldo", "Bea"),\n  item = c("tea", "tea", "mate", "oats"),\n  qty = c(1, 3, 2, 5),\n  price = c(4, 4, 6, 2))',
           why: 'You can read it aloud: take orders, keep, pick, add, sort.', alt: 'pandas: query, [[...]], assign, sort_values.',
           hood: 'Column names work without quotes inside verbs. The original data never changes. Store the result if you want it.',
         }),
-        predict('verbs-p1', 'r', 'qty is 2, NA and 5. How many rows are left?', 'df |> filter(qty > 1)', ['3', '2', 'Error'], 1, 'filter keeps rows only when the answer is TRUE. NA > 1 is NA, so that row goes too. Silently.'),
+        predict('verbs-p1', 'r', 'qty is 2, NA and 5. How many rows are left?', 'df |> filter(qty > 1)', ['3', '2', 'Error'], 1, 'filter keeps rows only when the answer is TRUE. NA > 1 is NA, so that row goes too. Silently.', { data: 'library(dplyr)\ndf <- tibble(qty = c(2, NA, 5))' }),
         code('verbs-c1', 'r', 'Keep orders with qty above 1, add `total` = qty × price, sort by total with the highest first, and keep only shop, item and total. Store in `out`.', {
           setup: cafe, start: 'out <- orders |>\n  ', sol: 'out <- orders |>\n  filter(qty > 1) |>\n  mutate(total = qty * price) |>\n  arrange(desc(total)) |>\n  select(shop, item, total)', tests: ['out'],
           hints: ['One verb per line: filter, mutate, arrange, select.', 'arrange(desc(total)) for highest first.'], why: 'select goes last, because earlier steps still need qty and price.',
@@ -83,7 +83,7 @@ export const ch4: Chapter = {
           ask: [['What if you put select(shop, item) before mutate?', ['Same result', 'Error: qty not found', 'total becomes NA'], 1, 'Once a column is dropped, later steps cannot use it.'], ['filter(qty > 1, price < 3) means?', ['and', 'or'], 0, 'A comma means "and". For "or" use |.']],
         }),
         idea('case_when: first match wins', 'Conditions are checked from top to bottom.', {
-          lang: 'r', scene: S.caseWhen, code: 'mutate(level = case_when(\n  is.na(score) ~ NA,\n  score < 50 ~ "low",\n  score < 70 ~ "ok",\n  .default = "high"))',
+          lang: 'r', scene: S.caseWhen, code: 'tibble(score = c(NA, 40, 60, 90)) |>\n  mutate(level = case_when(\n    is.na(score) ~ NA,\n    score < 50 ~ "low",\n    score < 70 ~ "ok",\n    .default = "high"))', data: 'library(dplyr)',
           why: 'A ladder of rules, all in one place.', alt: 'if_else() for two cases. recode_values(x, "f" ~ "female") to swap fixed values. A join for long lists.',
           hood: 'Missing values match no rule and fall into .default. So handle NA first.',
         }),
@@ -94,7 +94,7 @@ export const ch4: Chapter = {
           ask: [['What does person 3 get without the is.na line?', ['NA', '"same"', 'Error'], 1, 'NA < -10 is NA, which is not TRUE. So no rule matches and .default takes over.'], ['What comes out if you leave out .default?', ['Unmatched rows get NA', 'Error', 'Unmatched rows are dropped'], 0, 'mutate never drops rows.']],
         }),
         idea('across: one action, many columns', 'Pick columns by name pattern, then say what to do.', {
-          lang: 'r', code: 'mutate(across(starts_with("q_"), \\(x) x / 5))\nsummarise(across(where(is.numeric),\n  list(avg = mean, sd = sd)))   # q_1_avg, q_1_sd, ...',
+          lang: 'r', code: 'quiz <- tibble(name = c("Ana", "Ben"), q_1 = c(5, 10), q_2 = c(20, 15))\nquiz |> mutate(across(starts_with("q_"), \\(x) x / 5))\nquiz |> summarise(across(where(is.numeric),\n  list(avg = mean, sd = sd)))   # q_1_avg, q_1_sd, ...', data: 'library(dplyr)',
           why: 'Forty columns, one line, no copy-paste mistakes.', alt: 'In filter, use if_any() or if_all() instead.', hood: 'Helpers: starts_with, ends_with, contains, where(is.numeric), a:c, -id.',
         }),
         code('verbs-c3', 'r', 'Divide both mood columns by 100 with `across()`. Then move `group` to the front. Store in `out`.', {
@@ -122,7 +122,7 @@ export const ch4: Chapter = {
       id: 'grouping', title: 'Group and summarise', blurb: '.by, count, group mutate', lang: 'r',
       steps: [
         idea('Split, apply, combine', 'summarise() gives one row per group.', {
-          lang: 'r', scene: S.groupAgg, code: 'orders |>\n  summarise(total = sum(qty), n = n(), .by = shop)\n\norders |> count(shop, item, sort = TRUE)',
+          lang: 'r', scene: S.groupAgg, code: 'orders    # the data\norders |>\n  summarise(total = sum(qty), n = n(), .by = shop)\n\norders |> count(shop, item, sort = TRUE)', data: 'library(dplyr)\norders <- tibble(\n  shop = c("Aldo", "Bea", "Aldo", "Bea"),\n  item = c("tea", "tea", "tea", "oats"),\n  qty = c(1, 3, 2, 5))',
           why: 'Almost every question sounds like "what is the ... per ...?". The word after "per" goes in .by.', alt: 'group_by(shop) |> summarise(...) does the same, but the grouping can stick around. ungroup() ends it.',
           hood: 'n() counts rows, n_distinct(x) counts different values. With several group_by columns, summarise peels off one layer.',
         }),
@@ -132,11 +132,14 @@ export const ch4: Chapter = {
           walk: ['`.by = shop` makes three groups.', '`n()` counts the rows in each.', '`sum(qty, na.rm = TRUE)` adds known values only.', '`arrange` sorts the finished small table.'],
           ask: [['How do you count only orders with a known qty?', ['n(qty)', 'sum(!is.na(qty))', 'length(qty)'], 1, 'n() takes no argument. Count the TRUEs instead.'], ['Inside one summarise you write qty = sum(qty), avg = mean(qty). What is avg?', ['The mean of the original qty', 'The mean of the new sum'], 1, 'The new qty replaces the old one right away. Use different names.']],
         }),
+        idea('Groups stick around', 'group_by() puts an invisible label on the table. Most verbs obey it until you remove it.', {
+          lang: 'r', code: 'orders |> group_by(shop, item) |> summarise(total = sum(qty))   # still grouped by shop\norders |> group_by(shop, item) |> summarise(total = sum(qty), .groups = "drop")\n\norders |> group_by(shop) |> arrange(desc(qty))                     # ignores the groups!\norders |> group_by(shop) |> arrange(desc(qty), .by_group = TRUE)   # shop by shop\norders |> group_by(shop) |> slice_head(n = 1)                      # first row of each shop\n\norders |> rowwise() |> mutate(most = max(qty, gift)) |> ungroup()  # each row is a group', data: 'library(dplyr)\norders <- tibble(\n  shop = c("Aldo", "Bea", "Aldo", "Bea"),\n  item = c("tea", "tea", "tea", "oats"),\n  qty = c(1, 3, 2, 5), gift = c(4, 0, 0, 6))', why: 'A forgotten group changes every later step, without an error.', alt: '.by = shop groups for one step only. Nothing to clean up.', hood: 'The line "# Groups:" at the top of a printed table tells you. summarise() removes the last group only, .groups = "drop" removes all.',
+        }),
         idea('Group and keep every row', 'mutate() with .by writes the group value back to each row.', {
-          lang: 'r', scene: S.groupTransform, code: 'scores |>\n  mutate(avg = mean(pts), diff = pts - avg, .by = team)',
+          lang: 'r', scene: S.groupTransform, code: 'scores |>\n  mutate(avg = mean(pts), diff = pts - avg, .by = team)', data: 'library(dplyr)\nscores <- tibble(team = c("a", "a", "b", "b"), pts = c(1, 3, 10, 20))',
           why: 'You need it to compare each row with its group.', alt: 'pandas: groupby("team")["pts"].transform("mean").', hood: 'Rule: summarise shrinks, mutate keeps.',
         }),
-        predict('grouping-p1', 'r', 'df has 10 rows and 3 teams. How many rows come back?', 'df |> mutate(avg = mean(pts), .by = team)', ['3', '10', '30'], 1, 'mutate keeps every row. summarise would give 3.'),
+        predict('grouping-p1', 'r', 'df has 10 rows and 3 teams. How many rows come back?', 'df |> mutate(avg = mean(pts), .by = team)', ['3', '10', '30'], 1, 'mutate keeps every row. summarise would give 3.', { data: 'library(dplyr)\ndf <- tibble(team = rep(c("a", "b", "c"), c(4, 3, 3)), pts = 1:10)' }),
         code('grouping-c2', 'r', 'In each `group`, keep only people whose mood_pre is above their group average. Store in `out` (same columns as `study`).', {
           setup: study, start: 'out <- study |>\n  ', sol: 'out <- study |>\n  filter(mood_pre > mean(mood_pre), .by = group)', tests: ['out'], must: ['.by'],
           hints: ['filter also accepts .by.', 'Inside a group, mean(mood_pre) is the group mean.'], why: 'With .by, functions like mean() only see their own group.',
@@ -162,17 +165,18 @@ export const ch4: Chapter = {
         card('grouping-k3', 'dplyr: several rows per group', 'reframe()'),
         card('grouping-k4', 'dplyr: n() vs n_distinct(x)', 'Number of rows vs number of different values'),
         oral('grouping-k5', '.by or group_by(): what is the difference?', '.by works for one call and leaves no grouping behind. group_by() stays until ungroup(), and summarise only peels off the last layer. I prefer .by, because nothing can be forgotten.'),
+        card('grouping-k9', 'Why does arrange() seem to ignore group_by()?', 'It sorts the whole table. Use arrange(x, .by_group = TRUE) to sort inside the groups.'),
       ],
     },
     {
       id: 'joins', title: 'Joins', blurb: 'left, inner, anti, closest', lang: 'r',
       steps: [
         idea('Match rows by key', 'The type of join decides what happens to rows without a match.', {
-          lang: 'r', scene: S.joins, code: 'left_join(people, orders, join_by(id))   # keep all people\ninner_join(people, orders, join_by(id))  # only matches\nanti_join(people, orders, join_by(id))   # people without orders\nsemi_join(people, orders, join_by(id))   # people with orders',
+          lang: 'r', scene: S.joins, code: 'people\norders\nleft_join(people, orders, join_by(id))   # keep all people\ninner_join(people, orders, join_by(id))  # only matches\nanti_join(people, orders, join_by(id))   # people without orders\nsemi_join(people, orders, join_by(id))   # people with orders', data: 'library(dplyr)\npeople <- tibble(id = 1:3, name = c("Ana", "Ben", "Cleo"))\norders <- tibble(id = c(1, 1, 2, 9), item = c("tea", "mate", "oats", "rice"))',
           why: 'left_join is the safe default: you never lose rows from your main table.', alt: 'Different names: join_by(id == person_id). full_join keeps everything from both sides.',
           hood: 'semi and anti only filter. They never add columns and never duplicate rows.',
         }),
-        predict('joins-p1', 'r', 'people has ids 1, 2, 3. orders has ids 2, 2, 4. How many rows?', 'inner_join(people, orders, join_by(id))', ['1', '2', '3'], 1, 'Only id 2 is on both sides, and it matches twice. Two rows.'),
+        predict('joins-p1', 'r', 'people has ids 1, 2, 3. orders has ids 2, 2, 4. How many rows?', 'inner_join(people, orders, join_by(id))', ['1', '2', '3'], 1, 'Only id 2 is on both sides, and it matches twice. Two rows.', { data: 'library(dplyr)\npeople <- tibble(id = 1:3)\norders <- tibble(id = c(2, 2, 4), item = c("tea", "mate", "oats"))' }),
         code('joins-c1', 'r', 'Keep all `people` and add their `room`. Then store in `lost` how many people have no room.', {
           setup: 'library(dplyr)\npeople <- tibble(id = 1:4, name = c("Ana", "Ben", "Cleo", "Dan"))\nrooms <- tibble(person = c(2, 4, 9), room = c("A1", "B2", "C3"))', start: 'out <- \nlost <- ', sol: 'out <- left_join(people, rooms, join_by(id == person))\nlost <- sum(is.na(out$room))', tests: ['out', 'lost'],
           hints: ['The keys have different names: join_by(id == person).', 'No match gives NA in room.'], why: 'After a left join, count the NAs. It tells you how well the tables fit.',
@@ -185,8 +189,11 @@ export const ch4: Chapter = {
           walk: ['`count(id)` gives one row per id with n.', '`filter(n > 1)` shows the suspicious ones: 2 and 3.', '`distinct(visits)` drops the exact copy for id 2.', 'id 3 still has two different days. That is real data, not a copy.'],
           ask: [['Is id a primary key of clean?', ['Yes', 'No, id 3 appears twice'], 1, 'A primary key is unique and never missing. Here you need id and day together.'], ['What does distinct(visits, id) return?', ['All columns', 'Only the id column, unique values'], 1, 'Add .keep_all = TRUE to keep the first full row for each id.']],
         }),
+        idea('Keys, and what breaks them', 'Primary key: names each row here. Foreign key: points to a row in another table. Composite key: several columns together.', {
+          lang: 'r', code: 'desks |> count(room, nr) |> filter(n > 1)   # no rows: room + nr is a key\ndesks |> count(room) |> filter(n > 1)       # room alone is not\n\nleft_join(a, b, join_by(id))     # NA finds NA!\nleft_join(a, b, join_by(id), na_matches = "never")\ninner_join(a, b, join_by(id), keep = TRUE)     # both id columns\nleft_join(twice, twice, join_by(id))     # warning: doubles on both sides\n\nmutate(a, nr = row_number())     # no key? make one\nas_tibble(mtcars[1:2, 1:2], rownames = "car")   # row names into a column', data: 'library(dplyr)\ndesks <- tibble(room = c("A", "A", "B"), nr = c(1, 2, 1), who = c("Ana", "Ben", "Cleo"))\na <- tibble(id = c(1, NA), x = c("a1", "a?"))\nb <- tibble(id = c(1, NA), y = c("b1", "b?"))\ntwice <- tibble(id = c(7, 7), v = 1:2)', why: 'Check the key before you join. Then the number of rows cannot surprise you.', alt: 'Base R: merge(). dbplyr runs the same verbs inside a database, dtplyr on data.table.', hood: 'Doubles on both sides multiply: 2 rows times 2 rows gives 4.',
+        }),
         idea('Join to the closest lower value', 'A rolling join replaces a long ladder of ifs.', {
-          lang: 'r', code: 'bands <- tribble(\n  ~from, ~band,\n  0,  "young",\n  20, "mid",\n  23, "old")\nleft_join(people, bands, join_by(closest(age >= from)))',
+          lang: 'r', code: 'bands <- tribble(\n  ~from, ~band,\n  0,  "young",\n  20, "mid",\n  23, "old")\npeople <- tibble(name = c("Ana", "Ben", "Cleo"), age = c(19, 20, 40))\nleft_join(people, bands, join_by(closest(age >= from)))', data: 'library(dplyr)',
           why: 'The rules live in a table. Changing a limit means changing data, not code.', alt: 'case_when() for two or three fixed rules.', hood: 'age >= from matches several bands. closest() keeps the nearest one.',
         }),
         code('joins-c3', 'r', 'Give every score a grade with a rolling join on `scale`. Store in `out` with the columns name, score, grade.', {
@@ -202,13 +209,15 @@ export const ch4: Chapter = {
         card('joins-k3', 'Join on columns with different names', 'join_by(id == person_id)'),
         card('joins-k4', 'Your table has more rows after a left join. Why?', 'The key is not unique in the right table. Each match makes a row.'),
         oral('joins-k5', 'What is a primary key, and how do you check one?', 'A column, or a set of columns, that identifies each row: unique and never missing. Check with count(id) |> filter(n > 1) and sum(is.na(id)).'),
+        card('joins-k9', 'dplyr: do two missing keys match each other?', 'Yes, NA matches NA by default. Use na_matches = "never" to stop that.'),
+        card('joins-k10', 'Primary, foreign, composite key', 'Primary: identifies each row of its own table. Foreign: points to the primary key of another table. Composite: several columns together form the key.'),
       ],
     },
     {
       id: 'pivot', title: 'Pivots', blurb: 'pivot_longer, pivot_wider, lag', lang: 'r',
       steps: [
         idea('Longer: names become values', 'When column names hold data, bring them down into rows.', {
-          lang: 'r', scene: S.longer, code: 'sales |>\n  pivot_longer(\n    cols = c(`2025`, `2026`),   # or -shop\n    names_to = "year",\n    values_to = "sales")',
+          lang: 'r', scene: S.longer, code: 'sales <- tibble(shop = c("A", "B"), `2025` = c(5, 3), `2026` = c(7, 4))\nsales |>\n  pivot_longer(\n    cols = c(`2025`, `2026`),   # or -shop\n    names_to = "year",\n    values_to = "sales")', data: 'library(tidyr)',
           why: 'ggplot and group_by need the year as a column.', alt: 'pandas: melt(id_vars=, var_name=, value_name=).', hood: 'names_prefix cuts a start such as "wk_". names_transform changes the type. names_pattern keeps the part in brackets.',
         }),
         code('pivot-c1', 'r', 'Bring `temps` into long form: columns city, month, temp. Remove the prefix "t_" from month. Store in `long`.', {
@@ -218,7 +227,7 @@ export const ch4: Chapter = {
           ask: [['10 rows, 1 id column, 5 value columns. Rows after pivot_longer?', ['15', '50', '10'], 1, 'Each row turns into 5.'], ['Why are "month" and "temp" in quotes but city is not?', ['Style', 'They do not exist yet'], 1, 'Existing columns can be named directly. New ones are just text.']],
         }),
         idea('Wider: values become names', 'The way back. One value column spreads out.', {
-          lang: 'r', scene: S.wider, code: 'long |>\n  pivot_wider(names_from = year, values_from = sales)',
+          lang: 'r', scene: S.wider, code: 'long <- tibble(shop = c("A", "A", "B"), year = c(2025, 2026, 2025), sales = c(5, 7, 3))\nlong |>\n  pivot_wider(names_from = year, values_from = sales)   # no B 2026: NA', data: 'library(tidyr)',
           why: 'Good for a readable table, or to subtract one column from another.', hood: 'Every combination must appear once. Duplicates give list columns and a warning.',
         }),
         predict('pivot-p1', 'r', 'You want year on the x axis and one line per shop. Which shape do you need?', '', ['Wide: one column per year', 'Long: columns shop, year, sales'], 1, 'aes(x = year) needs a column called year.'),
@@ -246,15 +255,18 @@ export const ch4: Chapter = {
       id: 'ggplot', title: 'Plots, layer by layer', blurb: 'aes, geoms, facets', lang: 'r',
       steps: [
         idea('A plot is a stack', 'Data, then mapping, then layers. Each + adds one.', {
-          lang: 'r', scene: S.layers, code: 'ggplot(birds, aes(x = bill, y = mass)) +\n  geom_point() +\n  geom_smooth(method = "lm")',
+          lang: 'r', scene: S.layers, code: 'ggplot(birds, aes(x = bill, y = mass))   # only the canvas\nggplot(birds, aes(x = bill, y = mass)) +\n  geom_point() +\n  geom_smooth(method = "lm")\nbirds |> ggplot(aes(bill, mass)) |> geom_point()   # error: layers need +', data: 'library(ggplot2)\nbirds <- data.frame(kind = rep(c("Ada", "Bo", "Cy"), each = 8),\n  bill = c(36:43, 44:51, 45:52), mass = c(34:41, 33:40, 46:53) * 100 + c(0, 150, -100, 200))',
           why: 'You change one layer and the rest stays. No need to start over.', alt: 'matplotlib draws step by step. seaborn and plotnine come closer to this idea.',
           hood: 'A ggplot is an object. You can store it, add to it later, and it is drawn when printed.',
+        }),
+        idea('Mapped or fixed? And who forms a group?', 'Inside aes: a column controls the look. Outside aes: one value for everything.', {
+          lang: 'r', code: 'p + geom_point(aes(colour = kind))    # mapped: a column decides\np + geom_point(colour = "blue")       # fixed: all the same\np + geom_point(aes(colour = "blue"))  # trap: a group named "blue", in red\n\nm + geom_line()                       # no line: each kind is its own group\nm + geom_line(aes(group = 1))         # one group for all', data: 'library(ggplot2)\nbirds <- data.frame(kind = rep(c("Ada", "Bo", "Cy"), each = 8),\n  bill = c(36:43, 44:51, 45:52), mass = c(34:41, 33:40, 46:53) * 100 + c(0, 150, -100, 200))\np <- ggplot(birds, aes(bill, mass))\nm <- ggplot(aggregate(mass ~ kind, birds, mean), aes(kind, mass)) + geom_point()', why: 'Mixing these up is the most common ggplot mistake.', alt: 'Put a mapping in ggplot() and every layer inherits it. Put it in one geom and only that layer sees it.', hood: 'Every text or factor column you map splits the data into groups. Lines and trends are drawn per group. group = 1 turns that off.',
         }),
         idea('Where you put the colour matters', 'aes() in ggplot() counts for all layers. aes() in a geom counts for that layer only.', {
           lang: 'r', lab: 'ggplot', why: 'A mapped colour also makes groups. So the trend line splits up.', alt: 'Fixed look, not from data? Put it outside aes(): geom_point(colour = "red", size = 3).',
           hood: 'aes() links a column to something you can see. ggplot then picks a scale and draws the legend.',
         }),
-        predict('ggplot-p1', 'r', 'What colour are the points?', 'ggplot(df, aes(x, y)) +\n  geom_point(aes(colour = "blue"))', ['Blue', 'Red-ish, with a legend called "blue"', 'Error'], 1, 'Inside aes(), "blue" is treated as data: one group, first default colour. For real blue, write geom_point(colour = "blue").'),
+        predict('ggplot-p1', 'r', 'What colour are the points?', 'ggplot(df, aes(x, y)) +\n  geom_point(aes(colour = "blue"))', ['Blue', 'Red-ish, with a legend called "blue"', 'Error'], 1, 'Inside aes(), "blue" is treated as data: one group, first default colour. For real blue, write geom_point(colour = "blue").', { data: 'library(ggplot2)\ndf <- data.frame(x = 1:5, y = c(2, 4, 3, 5, 4))' }),
         code('ggplot-c1', 'r', 'Plot mass against bill (x = bill) as points coloured by kind, plus **one straight trend line per kind**, without the grey band. Store in `p`, then print it.', {
           setup: birds, start: 'p <- ggplot(birds, aes()) +\n  \np', sol: 'p <- ggplot(birds, aes(x = bill, y = mass, colour = kind)) +\n  geom_point() +\n  geom_smooth(method = "lm", se = FALSE, formula = y ~ x)\np', tests: ['.geoms(p)', '.aes_of(p, "x")', '.aes_of(p, "y")', 'rlang::as_label(p$mapping$colour)', 'p$layers[[2]]$stat_params$method', 'p$layers[[2]]$stat_params$se'],
           hints: ['Both layers need the colour, so map it in ggplot().', 'geom_smooth(method = "lm", se = FALSE)'], why: 'Colour in ggplot() is inherited by both layers. So the line is fitted per kind.',
@@ -262,7 +274,7 @@ export const ch4: Chapter = {
           ask: [['You also want shape by isle, but still three lines. Where does shape go?', ['In ggplot(aes())', 'In geom_point(aes(shape = isle))', 'In geom_smooth()'], 1, 'In ggplot() it would split the lines into 3 × 2 groups.'], ['All birds together show a weaker trend than each kind alone. What is this called?', ['Overfitting', 'Simpson\'s paradox', 'Recycling'], 1, 'Groups can hide or even flip a trend.']],
         }),
         idea('Pick the geom by the question', 'What do you want to compare?', {
-          lang: 'r', code: 'geom_point()      # two numbers\ngeom_line()       # change over time\ngeom_bar()        # counts rows for you\ngeom_col()        # you give the height\ngeom_histogram()  # spread of one number\ngeom_boxplot()    # spread per category',
+          lang: 'r', code: 'p <- ggplot(birds, aes(kind, mass))\nggplot(birds, aes(bill, mass)) + geom_point()      # two numbers\nggplot(birds, aes(kind)) + geom_bar()              # counts rows for you\nggplot(data.frame(kind = c("Ada", "Bo"), n = c(8, 5)), aes(kind, n)) + geom_col()   # you give the height\nggplot(birds, aes(mass)) + geom_histogram(bins = 8)   # spread of one number\np + geom_boxplot()                                 # spread per category', data: 'library(ggplot2)\nbirds <- data.frame(kind = rep(c("Ada", "Bo", "Cy"), each = 8),\n  bill = c(36:43, 44:51, 45:52), mass = c(34:41, 33:40, 46:53) * 100 + c(0, 150, -100, 200))',
           why: 'geom_bar counts raw rows. geom_col is for a table you already summarised.', alt: 'Show the raw data too: geom_jitter(width = 0.1) over a boxplot.', hood: 'Lines need to know what belongs together: aes(group = country).',
         }),
         code('ggplot-c2', 'r', 'First compute the mean mass per kind. Then draw it as bars. Store the plot in `p`, then print it.', {
@@ -284,13 +296,14 @@ export const ch4: Chapter = {
         card('ggplot-k3', 'ggplot: one line per country', 'aes(group = country)'),
         card('ggplot-k4', 'ggplot: straight trend line without band', 'geom_smooth(method = "lm", se = FALSE)'),
         oral('ggplot-k5', 'What is the difference between mapping and setting?', 'Mapping links a column to a look, inside aes(), and gives a legend. Setting fixes one look for all points, outside aes().'),
+        card('ggplot-k9', 'aes(colour = "blue") draws red points. Why?', 'Inside aes, "blue" is read as data: one group with that name, in the first default colour. Put colour = "blue" outside aes.'),
       ],
     },
     {
       id: 'polish', title: 'Plots people understand', blurb: 'order, scales, labels, themes', lang: 'r',
       steps: [
         idea('Order the bars by value', 'Text is sorted A to Z. That is almost never what you want.', {
-          lang: 'r', code: 'library(forcats)\nfct_infreq(kind)          # by count\nfct_reorder(kind, mass)   # by another column\nfct_rev(kind)             # flip\nfct_lump_n(kind, 5)       # rest becomes "Other"',
+          lang: 'r', code: 'library(forcats)\nkind <- factor(c("Ada", "Bo", "Bo", "Cy", "Cy", "Cy"))\nmass <- c(5, 9, 8, 1, 2, 3)\nlevels(kind)                      # A to Z\nlevels(fct_infreq(kind))          # by count\nlevels(fct_reorder(kind, mass))   # by another column\nlevels(fct_rev(kind))             # flip\nlevels(fct_lump_n(kind, 1))       # rest becomes "Other"',
           why: 'Sorted bars answer "who is highest?" at a glance.', alt: 'factor(x, levels = ...) for a fixed order such as weekdays.', hood: 'These change the level order only. The data stays the same. fct_reorder uses the median if there are several values.',
         }),
         code('polish-c1', 'r', 'Horizontal bars of `sales` per shop, longest at the top. Shop goes on the y axis. Store in `p`, then print it.', {
@@ -300,7 +313,7 @@ export const ch4: Chapter = {
           ask: [['Bars are vertical instead and you want the highest on the left. What do you add?', ['fct_reorder(shop, sales, .desc = TRUE)', 'sort(shop)', 'arrange(sales)'], 0, 'arrange changes rows, not levels. ggplot only looks at levels.'], ['Which one sorts geom_bar() by its counts?', ['fct_infreq', 'fct_reorder', 'fct_lump'], 0, 'in freq = in order of frequency.']],
         }),
         idea('Scales, labels, theme', 'Scale: how data turns into looks. Labs: words. Theme: everything that is not data.', {
-          lang: 'r', code: 'p +\n  scale_y_continuous(labels = scales::label_comma()) +\n  scale_colour_viridis_d() +     # _d categories, _c numbers\n  labs(title = "Heavier birds have longer bills",\n       x = "Bill (mm)", y = NULL, colour = "Kind") +\n  theme_minimal() +\n  theme(legend.position = "bottom")',
+          lang: 'r', code: 'p\np +\n  scale_y_continuous(labels = scales::label_comma()) +\n  scale_colour_viridis_d() +     # _d categories, _c numbers\n  labs(title = "Heavier birds have longer bills",\n       x = "Bill (mm)", y = NULL, colour = "Kind") +\n  theme_minimal() +\n  theme(legend.position = "bottom")', data: 'library(ggplot2)\nbirds <- data.frame(kind = rep(c("Ada", "Bo", "Cy"), each = 8),\n  bill = c(36:43, 44:51, 45:52), mass = c(34:41, 33:40, 46:53) * 100 + c(0, 150, -100, 200))\np <- ggplot(birds, aes(bill, mass, colour = kind)) + geom_point(size = 3)',
           why: 'Viridis stays readable for colour-blind people and in grey print.', alt: 'scale_y_log10() when a few huge values squash the rest.', hood: 'The name is the recipe: scale_, then the aes, then the type. A complete theme resets everything, so your own theme() goes after it.',
         }),
         predict('polish-p1', 'r', 'You want to zoom in without changing the trend line. Which one?', '', ['scale_y_continuous(limits = c(0, 50))', 'coord_cartesian(ylim = c(0, 50))'], 1, 'Scale limits throw away the data outside before the line is fitted. coord_cartesian only moves the camera.'),
@@ -329,7 +342,7 @@ export const ch4: Chapter = {
       id: 'models', title: 'Many models at once', blurb: 'nest, map, broom', lang: 'r',
       steps: [
         idea('A table inside a table', 'One row per country, with its data and its model side by side.', {
-          lang: 'r', scene: S.nest, code: 'by_land <- world |>\n  nest(.by = land) |>\n  mutate(\n    model = map(data, \\(d) lm(life ~ year, data = d)),\n    r2 = map_dbl(model, \\(m) summary(m)$r.squared))',
+          lang: 'r', scene: S.nest, code: 'by_land <- world |>\n  nest(.by = land)\nby_land$data[[1]]      # each cell holds a whole table\nby_land |>\n  mutate(\n    model = map(data, \\(d) lm(life ~ year, data = d)),\n    r2 = map_dbl(model, \\(m) summary(m)$r.squared))', data: 'library(dplyr)\nlibrary(tidyr)\nlibrary(purrr)\nworld <- tibble(land = rep(c("A", "B"), each = 4), year = rep(c(1960, 1970, 1980, 1990), 2),\n  life = c(50, 55, 61, 64, 40, 52, 45, 47))',
           why: 'Data and model can never get mixed up. They sit in the same row.', alt: 'split() plus map() gives a list. Fine for a quick look.', hood: 'A list column can hold anything. unnest() opens it up again.',
         }),
         code('models-c1', 'r', 'Nest `world` by land. Add `n` with the number of rows of each small table, using `map_int()`. Store in `nested`.', {
@@ -339,7 +352,7 @@ export const ch4: Chapter = {
           ask: [['What does nrow(data) give here, without map?', ['3 2', 'NULL', '5'], 1, 'data is a list, and a list has no rows. You have to go inside with map.'], ['How do you get the original table back?', ['unnest(data)', 'ungroup()', 'pivot_longer()'], 0, 'unnest is the reverse of nest.']],
         }),
         idea('broom: models as tables', 'A model is a messy list. broom makes it tidy.', {
-          lang: 'r', code: 'library(broom)\ntidy(model)     # one row per coefficient\nglance(model)   # one row per model: r.squared, p.value\naugment(model)  # one row per data point: .fitted, .resid',
+          lang: 'r', code: 'model <- lm(life ~ year, data = world)\nmodel           # for people\ntidy(model)     # one row per coefficient\nglance(model)   # one row per model: r.squared, p.value\naugment(model)  # one row per data point: .fitted, .resid', data: 'library(broom)\nworld <- data.frame(year = c(1960, 1970, 1980, 1990), life = c(50, 55, 61, 64))',
           why: 'Then you can filter, join and plot results like any other data.', alt: 'coef(m) and summary(m) are fine for a single model.', hood: 'Remember: tidy for terms, glance for the whole model, augment for the points.',
         }),
         predict('models-p1', 'r', 'A line fitted to life ~ year starts in the year 0. What helps to read the intercept?', '', ['Use year - 1950 as x', 'Use more data', 'Remove the intercept'], 0, 'Then the intercept is the life expectancy in 1950, a real number instead of one from the Roman Empire.'),

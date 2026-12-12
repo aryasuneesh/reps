@@ -7,7 +7,7 @@ export const ch3: Chapter = {
       id: 'regex', title: 'Regex by playing', blurb: 'patterns, greedy, groups in Python', lang: 'py',
       steps: [
         idea('A pattern describes a shape', 'Change the pattern and watch what lights up.', {
-          lang: 'py', lab: 'regex', code: 'import re\nre.findall(r"\\d+", text)           # all matches, as text\nre.search(r"(\\w+)@(\\w+)", text)   # first match, with groups\nre.sub(r"\\s+", " ", text)          # replace',
+          lang: 'py', lab: 'regex', code: 'import re\ntext = "Mail ana@lux,  call 12 or 345"\nre.findall(r"\\d+", text)          # all matches, as text\nre.search(r"(\\w+)@(\\w+)", text)   # first match, with groups\nre.sub(r"\\s+", " ", text)         # replace\nre.split(r",\\s*", text)           # cut\nprint(re.match(r"\\d+", text))     # None: match only tries the start\n[(m.start(), m.group()) for m in re.finditer(r"\\d+", text)]',
           why: 'Use it when you know the shape of the text but not the text itself.', alt: 'For fixed text, "in", split() and replace() are easier to read.',
           hood: '\\d digit, \\w letter or digit, \\s space, . anything. + one or more, * any number, ? maybe. ^ start, $ end. r"..." keeps the backslashes as they are.',
         }),
@@ -19,7 +19,7 @@ export const ch3: Chapter = {
           ask: [['What would \\d+:\\d+ find as well?', ['gate 12', '2:1', 'Nothing more'], 1, '+ accepts one digit after the colon too.'], ['Why write r"..." ?', ['It runs faster', 'Python leaves backslashes alone', 'It ignores case'], 1, 'In a normal string, \\b means backspace. In a raw string it reaches regex as "word edge".']],
         }),
         idea('Groups: keep only a part', 'Brackets mark the bit you want. findall then returns only the groups.', {
-          lang: 'py', code: 'm = re.search(r"(\\d+) (EUR|USD)", "Paid 30 EUR")\nm.group(1)   # "30"\nm.group(2)   # "EUR"\nre.findall(r"(\\w+)=(\\d+)", "a=1 b=22")  # [("a","1"), ("b","22")]',
+          lang: 'py', code: 'import re\nm = re.search(r"(\\d+) (EUR|USD)", "Paid 30 EUR")\nm.group(0)   # the whole match\nm.group(1)   # "30"\nm.group(2)   # "EUR"\nre.findall(r"(\\w+)=(\\d+)", "a=1 b=22")  # [("a","1"), ("b","22")]',
           why: 'You match the context but take home only the part you need.', alt: '(?:...) groups without keeping. (?!x) means "not followed by x".', hood: 'search returns None when nothing fits. Calling .group on None is the classic crash.',
         }),
         code('regex-c2', 'py', 'Build a dict `pay` from each name to its weekly amount as a whole number.', {
@@ -53,7 +53,7 @@ export const ch3: Chapter = {
       id: 'strings', title: 'Text tools', blurb: 'strip, split, join, f-strings', lang: 'py',
       steps: [
         idea('Strings never change', 'Every method gives you a new string. Store it or lose it.', {
-          lang: 'py', code: 's = "  Ana;Ben ;Cleo "\ns.strip()                        # cut spaces at the ends\n[p.strip() for p in s.split(";")]\n", ".join(["a", "b"])           # "a, b"\n"plot.png".endswith(".png")      # True',
+          lang: 'py', code: 's = "  Ana;Ben ;Cleo "\ns.strip()                        # cut spaces at the ends\ns                                # still the old text\n[p.strip() for p in s.split(";")]\n"a,b,c".split(",", maxsplit=1)   # cut once only\n", ".join(["a", "b"])           # "a, b"\n"plot.png".endswith(".png")      # True\ns[0] = "X"                       # TypeError',
           why: 'split and join are opposites: text to list, list to text.', alt: 'In R: str_trim, str_split, str_c(collapse = ", ").', hood: 'join is much faster than adding strings in a loop, because it builds the result once.',
         }),
         predict('strings-p1', 'py', 'What does this print?', 's = "reps"\ns.upper()\nprint(s)', ['REPS', 'reps', 'None'], 1, 'upper() returned a new string and nobody kept it. Write s = s.upper().'),
@@ -64,7 +64,7 @@ export const ch3: Chapter = {
           ask: [['What does "a  b".split() give, with no argument?', ["['a', '', 'b']", "['a', 'b']", "['a  b']"], 1, 'Without an argument it splits on any run of spaces. split(" ") would leave an empty part.'], ['And "a,b,c".split(",", 1)?', ["['a', 'b,c']", "['a', 'b', 'c']", "['a']"], 0, 'The second argument limits the number of cuts.']],
         }),
         idea('f-strings: values inside text', 'After the colon comes the format.', {
-          lang: 'py', code: 'f"{name}: {score:.1f}"     # one decimal\nf"{n:,}"                   # 12,500\nf"{share:.0%}"             # 42%\nf"{name:<8}|{score:>6}"    # left, right\nf"{x=}"                    # x=3, good for debugging',
+          lang: 'py', code: 'name, score, n, share, x = "Ana", 9.256, 12500, 0.42, 3\nf"{name}: {score:.1f}"     # one decimal\nf"{n:,}"                   # 12,500\nf"{share:.0%}"             # 42%\nf"{name:<8}|{score:>6}"    # left, right\nf"{x=}"                    # x=3, good for debugging',
           why: 'The value sits where it appears. No counting of placeholders.', alt: 'R: glue("{name}: {score}").',
         }),
         code('strings-c2', 'py', 'Make a list `lines` like `"Lux: 12.5% of 1,200"` for each (city, share, total).', {
@@ -91,9 +91,12 @@ export const ch3: Chapter = {
       id: 'stringr', title: 'stringr in R', blurb: 'str_detect, str_extract, str_replace', lang: 'r',
       steps: [
         idea('All start with str_', 'Text first, pattern second. Each one handles a whole vector.', {
-          lang: 'r', code: 'library(stringr)\nstr_detect(x, "an")      # TRUE / FALSE\nstr_subset(x, "an")      # the matching ones\nstr_extract(x, "\\\\d+")    # the matched part\nstr_replace_all(x, "a", "o")\nstr_count(x, "a")',
+          lang: 'r', code: 'library(stringr)\nx <- c("banana", "mango 12", "kiwi")\nstr_detect(x, "an")      # TRUE / FALSE\nstr_which(x, "an")       # positions\nstr_subset(x, "an")      # the matching ones\nstr_subset(x, "an", negate = TRUE)   # the others\nstr_extract(x, "\\\\d+")   # the matched part\nstr_replace_all(x, "a", "o")\nstr_count(x, "a")',
           why: 'One naming rule, so you can guess the function you need.', alt: 'Base R has grepl, sub and regmatches, with the pattern first. Easy to mix up.',
           hood: 'R has no shortcut for backslashes in normal strings, so \\d is written "\\\\d". Or use r"(\\d+)".',
+        }),
+        idea('The small alphabet of patterns', 'A pattern is made of characters, sets, counts and anchors.', {
+          lang: 'r', code: 'x <- c("cat", "cut", "c.t", "42", "a b")\nstr_subset(x, "c.t")          # . is any character\nstr_subset(x, "c\\\\.t")        # a real dot\nstr_subset(x, "c[au]t")       # one of these\nstr_subset(x, "^[^a-z]+$")    # ^ start, $ end, [^ ] none of these\nstr_subset(x, "\\\\d{2,}")      # two digits or more\nstr_subset(x, "[[:digit:]]")  # the same idea, long name\nstr_subset(x, "\\\\s|u")        # a space, or a u\nstr_extract("<b>hi</b>", "<.+>")    # greedy: as much as it can\nstr_extract("<b>hi</b>", "<.+?>")   # lazy: as little as it can\nstr_detect("C:\\\\temp", "\\\\\\\\")      # one real backslash needs four', data: 'library(stringr)', why: 'Ten signs cover nearly every pattern you will write.', alt: 'Python has the same signs, with one backslash in raw text: r"\\d{2,}". [:digit:] is R only.', hood: 'R reads the text first and turns "\\\\d" into \\d. Only then does the pattern engine see it. So each backslash is written twice.',
         }),
         predict('stringr-p1', 'r', 'Which one returns only the words that end in "e"?', 'words <- c("tree", "leaf", "rose")', ['str_detect(words, "e$")', 'str_subset(words, "e$")', 'str_extract(words, "e$")'], 1, 'detect answers TRUE or FALSE. extract returns just the "e". subset keeps the words.'),
         code('stringr-c1', 'r', 'From `words`, keep those with "ch" inside: not at the start and not at the end. Store in `inner`.', {
@@ -126,6 +129,7 @@ export const ch3: Chapter = {
         card('stringr-k2', 'R: write the regex \\d+ in a string', '"\\\\d+" or r"(\\d+)"'),
         card('stringr-k3', 'stringr: ignore case', 'regex("lux", ignore_case = TRUE)'),
         oral('stringr-k4', 'Compare how Python and R search text in many strings at once.', 'stringr is vectorised: str_detect(x, p) answers for every element. With re in Python you loop or use a comprehension, or use .str.contains on a pandas column.'),
+        card('stringr-k9', 'R: print(x) or cat(x) for text?', 'print shows quotes and escapes such as \\n. cat shows the text itself, with real line breaks.'),
       ],
     },
   ],

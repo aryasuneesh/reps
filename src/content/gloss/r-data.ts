@@ -456,4 +456,13 @@ Fits a straight line (a linear model).
 > m <- lm(mpg ~ wt, data = mtcars)
 > coef(m)
 = y ~ x reads "y explained by x". It picks the line with the smallest sum of squared errors.
+
+# merge() => merge()
+The join of base R.
+> a <- data.frame(id = 1:2, x = c("p", "q"))
+> b <- data.frame(id = 2:3, y = c("r", "s"))
+> merge(a, b, by = "id")
+> merge(a, b, by = "id", all.x = TRUE)
+= Without extras it is an inner join. all.x = TRUE is a left join, all = TRUE a full join.
+! It sorts the rows by the key. dplyr joins keep the order.
 `

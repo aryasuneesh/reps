@@ -407,6 +407,12 @@
  "py-merge": {
   "text": "   id  x    v\n0   1  p  NaN\n1   2  q  5.0\n2   2  q  6.0"
  },
+ "py-pipe": {
+  "text": "     x\n0  1.0\n2  3.0"
+ },
+ "py-astype": {
+  "text": "id       str\neur    int32\ndtype: object"
+ },
  "py-O14n15": {
   "text": "10 3 100\n1000 10 1000000\n100000 17 10000000000"
  },
@@ -468,7 +474,8 @@
   "text": "[1] 1\n[1] FALSE  TRUE FALSE  TRUE FALSE  TRUE"
  },
  "r-1921m3": {
-  "text": "[1] -2 -1  0  1  2  3\n[1] -2 -3\n[1] 0 1 2"
+  "text": "[1] -2 -1  0  1  2  3\n[1] -2 -3\n[1] 0 1 2",
+  "libs": "dplyr"
  },
  "r-1922m2": {
   "text": "[1] -4\n[1] 4"
@@ -513,16 +520,20 @@
   "text": "[1] \"HI-THERE\"\n[1] \"a\" \"b\""
  },
  "r-1o1o19": {
-  "text": "[1] 2"
+  "text": "[1] 2",
+  "libs": "dplyr"
  },
  "r-purrr1m1mmap1415": {
-  "text": "[[1]]\n[1] 10\n\n[[2]]\n[1] 20\n\n[1] 1 2 3"
+  "text": "[[1]]\n[1] 10\n\n[[2]]\n[1] 20\n\n[1] 1 2 3",
+  "libs": "purrr"
  },
  "r-keep1415": {
-  "text": "[1] 2\n[1] 2 4 6"
+  "text": "[1] 2\n[1] 2 4 6",
+  "libs": "purrr"
  },
  "r-reduce1415": {
-  "text": "[1] 24\n[1]  1  2  6 24"
+  "text": "[1] 24\n[1]  1  2  6 24",
+  "libs": "purrr"
  },
  "r-sapply1415": {
   "text": "[1] 1 4 9\n     [,1] [,2]\n[1,]    1    4\n[2,]    3    5\nlist()"
@@ -564,7 +575,8 @@
   "text": "[1] \"integer\"\n[1] \"double\"\n[1] \"integer\""
  },
  "r-class": {
-  "text": "[1] \"numeric\"\n[1] \"factor\"\n[1] \"tbl_df\"     \"tbl\"        \"data.frame\""
+  "text": "[1] \"numeric\"\n[1] \"factor\"\n[1] \"tbl_df\"     \"tbl\"        \"data.frame\"",
+  "libs": "dplyr"
  },
  "r-c14118-NULL18-215": {
   "text": "[1] 2\n[1] 3"
@@ -582,7 +594,8 @@
   "text": "[1] 2\n[1] \"character\""
  },
  "r-tibble1415": {
-  "text": "# A tibble: 3 x 2\n      x     y\n  <int> <dbl>\n1     1     2\n2     2     4\n3     3     6\nWarning: Unknown or uninitialised column: `z`.\nNULL"
+  "text": "# A tibble: 3 x 2\n      x     y\n  <int> <dbl>\n1     1     2\n2     2     4\n3     3     6\nWarning: Unknown or uninitialised column: `z`.\nNULL",
+  "libs": "dplyr"
  },
  "r-df2jrows18-columns2l": {
   "text": "  name age\n1  Ana  30\n[1] 30 25"
@@ -615,19 +628,24 @@
   "text": "[1] 2"
  },
  "r-111q11": {
-  "text": "[1] 5"
+  "text": "[1] 5",
+  "libs": "dplyr"
  },
  "r-pets-111q11-lm14kg-3i-age18-data-1p-1a15": {
-  "text": "(Intercept)         age\n -0.6666667   2.5000000"
+  "text": "(Intercept)         age\n -0.6666667   2.5000000",
+  "libs": "dplyr"
  },
  "r-map2ndbl18-map2nint18-map2nchr18-map2nlg": {
-  "text": "a b\n2 5\n[1] \"X\" \"Y\"\nError: i In index: 1.\nCaused by error:\n! Result must be length 1, not 2."
+  "text": "a b\n2 5\n[1] \"X\" \"Y\"\nError: i In index: 1.\nCaused by error:\n! Result must be length 1, not 2.",
+  "libs": "purrr"
  },
  "r-map2ndbl14tests18-yp1avaluey15": {
-  "text": "[1] 0.01 0.40"
+  "text": "[1] 0.01 0.40",
+  "libs": "purrr"
  },
  "r-map1415": {
-  "text": "[[1]]\n[1] \"a\"\n\n[[2]]\n[1] \"a\" \"b\""
+  "text": "[[1]]\n[1] \"a\"\n\n[[2]]\n[1] \"a\" \"b\"",
+  "libs": "dplyr purrr"
  },
  "r-message1415": {
   "text": "[1] 42"
@@ -639,16 +657,20 @@
   "text": "[1] NA\n[1] 3"
  },
  "r-str2n1a1a1a": {
-  "text": "[1] 4 3\n[1] \"KIWI\" \"FIG\"\n[1] TRUE TRUE"
+  "text": "[1] 4 3\n[1] \"KIWI\" \"FIG\"\n[1] TRUE TRUE",
+  "libs": "stringr"
  },
  "r-str2ntrim": {
-  "text": "[1] \"hi there\"\n[1] \"hi there\""
+  "text": "[1] \"hi there\"\n[1] \"hi there\"",
+  "libs": "stringr"
  },
  "r-str2nsplit": {
-  "text": "[[1]]\n[1] \"a\" \"b\"\n\n[1] \"a\" \"b\""
+  "text": "[[1]]\n[1] \"a\" \"b\"\n\n[1] \"a\" \"b\"",
+  "libs": "stringr"
  },
  "r-str2nc14collapse-1p-y18-y15": {
-  "text": "[1] \"x1\" \"x2\" \"x3\"\n[1] \"a, b\"\n[1] NA"
+  "text": "[1] \"x1\" \"x2\" \"x3\"\n[1] \"a, b\"\n[1] NA",
+  "libs": "stringr"
  },
  "r-glue14y3fname3h1m-3fscore3hy15": {
   "text": "Ana: 10\nBen: 8"
@@ -660,28 +682,36 @@
   "text": "[1] 5\n[1] \"ell\"\n[1] \"a-b\"\n[1] \"2.3 kg\"\n[1] \"heLLo\""
  },
  "r-y2k2kdy": {
-  "text": "[1] 2\n\\d[1] \"12\""
+  "text": "[1] 2\n\\d[1] \"12\"",
+  "libs": "stringr"
  },
  "r-ry142kd1715y": {
-  "text": "[1] TRUE\n[1] \"12\""
+  "text": "[1] TRUE\n[1] \"12\"",
+  "libs": "stringr"
  },
  "r-str2nmatch": {
-  "text": "     [,1]      [,2]  [,3]\n[1,] \"ana@uni\" \"ana\" \"uni\"\n[2,] NA        NA    NA"
+  "text": "     [,1]      [,2]  [,3]\n[1,] \"ana@uni\" \"ana\" \"uni\"\n[2,] NA        NA    NA",
+  "libs": "stringr"
  },
  "r-2k1": {
-  "text": "[1] \"12-31\""
+  "text": "[1] \"12-31\"",
+  "libs": "stringr"
  },
  "r-complete1415": {
-  "text": "# A tibble: 4 x 3\n    day shop      n\n  <dbl> <chr> <dbl>\n1     1 a         5\n2     1 b         3\n3     2 a         2\n4     2 b         0"
+  "text": "# A tibble: 4 x 3\n    day shop      n\n  <dbl> <chr> <dbl>\n1     1 a         5\n2     1 b         3\n3     2 a         2\n4     2 b         0",
+  "libs": "dplyr tidyr lubridate"
  },
  "r-mutate14code-1p-str2nc14land18-y19y18-ye": {
-  "text": "# A tibble: 1 x 3\n  land   year code\n  <chr> <dbl> <chr>\n1 LU     2026 LU-2026"
+  "text": "# A tibble: 1 x 3\n  land   year code\n  <chr> <dbl> <chr>\n1 LU     2026 LU-2026",
+  "libs": "dplyr stringr lubridate"
  },
  "r-unite": {
-  "text": "# A tibble: 1 x 1\n  code\n  <chr>\n1 LU-2026"
+  "text": "# A tibble: 1 x 1\n  code\n  <chr>\n1 LU-2026",
+  "libs": "dplyr tidyr lubridate"
  },
  "r-dmy18-mdy18-ymd": {
-  "text": "[1] \"2026-12-24\"\n[1] \"2026-12-24\" \"2026-12-24\"\n[1] \"2027-01-01\""
+  "text": "[1] \"2026-12-24\"\n[1] \"2026-12-24\" \"2026-12-24\"\n[1] \"2027-01-01\"",
+  "libs": "lubridate"
  },
  "r-as1aDate": {
   "text": "[1] \"2026-12-24\"\n[1] 9"
@@ -690,267 +720,365 @@
   "text": "     [,1] [,2]\n[1,]    4    0\n[2,]    0   16\n     [,1] [,2]\n[1,]  0.5 0.00\n[2,]  0.0 0.25\n[1] 8\n[1] 4 2"
  },
  "r-if2nany1415-or-if2nall1415": {
-  "text": "# A tibble: 2 x 3\n     id    q1    q2\n  <int> <dbl> <dbl>\n1     1     1    NA\n2     2    NA    NA\n# A tibble: 1 x 3\n     id    q1    q2\n  <int> <dbl> <dbl>\n1     3     3     5"
+  "text": "# A tibble: 2 x 3\n     id    q1    q2\n  <int> <dbl> <dbl>\n1     1     1    NA\n2     2    NA    NA\n# A tibble: 1 x 3\n     id    q1    q2\n  <int> <dbl> <dbl>\n1     3     3     5",
+  "libs": "dplyr"
+ },
+ "r-switch1415": {
+  "text": "[1] 0.03\n[1] 0.17"
+ },
+ "r-ls1415": {
+  "text": "[1] \"x\""
+ },
+ "r-rm14list-1p-ls141515": {
+  "text": "[1] FALSE"
  },
  "r-pivot2nwider1415": {
-  "text": "# A tibble: 1 x 3\n  shop     kg   eur\n  <chr> <dbl> <dbl>\n1 a         5     9"
+  "text": "# A tibble: 1 x 3\n  shop     kg   eur\n  <chr> <dbl> <dbl>\n1 a         5     9",
+  "libs": "dplyr tidyr"
  },
  "r-pivot2nlonger": {
-  "text": "# A tibble: 2 x 3\n  shop  year  sales\n  <chr> <chr> <dbl>\n1 a     2024      5\n2 a     2025      7"
+  "text": "# A tibble: 2 x 3\n  shop  year  sales\n  <chr> <chr> <dbl>\n1 a     2024      5\n2 a     2025      7",
+  "libs": "dplyr tidyr"
  },
  "r-as1ainteger1415": {
   "text": "[1] 13\n[1] 3"
  },
  "r-col2ntypes-1p-yiD19y": {
-  "text": "# A tibble: 1 x 2\n     id day\n  <int> <date>\n1     1 2026-12-24"
+  "text": "# A tibble: 1 x 2\n     id day\n  <int> <date>\n1     1 2026-12-24",
+  "libs": "readr"
  },
  "r-read2ndelim": {
-  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2"
+  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2",
+  "libs": "readr"
  },
  "r-read2ncsv": {
-  "text": "# A tibble: 2 x 2\n  name    age\n  <chr> <dbl>\n1 Ana      30\n2 Ben      NA"
+  "text": "# A tibble: 2 x 2\n  name    age\n  <chr> <dbl>\n1 Ana      30\n2 Ben      NA",
+  "libs": "readr"
  },
  "r-read2ncsv2": {
-  "text": "# A tibble: 1 x 2\n  name     kg\n  <chr> <dbl>\n1 Ana    61.5"
+  "text": "# A tibble: 1 x 2\n  name     kg\n  <chr> <dbl>\n1 Ana    61.5",
+  "libs": "readr"
  },
  "r-read2ntsv": {
-  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2"
+  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2",
+  "libs": "readr"
  },
  "r-11d1b11m1b11Y": {
-  "text": "[1] \"2026-04-03\""
+  "text": "[1] \"2026-04-03\"",
+  "libs": "readr"
  },
  "r-11m1b11d1b11Y": {
-  "text": "[1] \"2026-03-04\""
+  "text": "[1] \"2026-03-04\"",
+  "libs": "readr"
  },
  "r-skip-1p-1": {
-  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2"
+  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2",
+  "libs": "readr"
  },
  "r-filter14age-1q-3018-city-1p1p-yLuxy15": {
-  "text": "# A tibble: 1 x 2\n    age city\n  <dbl> <chr>\n1    40 Lux"
+  "text": "# A tibble: 1 x 2\n    age city\n  <dbl> <chr>\n1    40 Lux",
+  "libs": "dplyr"
  },
  "r-filter18-select18-mutate18-arrange": {
-  "text": "# A tibble: 2 x 4\n  item    qty price total\n  <chr> <dbl> <dbl> <dbl>\n1 mug       5     8    40\n2 tea       2     3     6"
+  "text": "# A tibble: 2 x 4\n  item    qty price total\n  <chr> <dbl> <dbl> <dbl>\n1 mug       5     8    40\n2 tea       2     3     6",
+  "libs": "dplyr"
  },
  "r-if2nelse1415": {
-  "text": "[1] \"small\" \"big\"   \"?\""
+  "text": "[1] \"small\" \"big\"   \"?\"",
+  "libs": "dplyr"
  },
  "r-case2nwhen1415": {
-  "text": "[1] \"low\"  \"mid\"  \"high\""
+  "text": "[1] \"low\"  \"mid\"  \"high\"",
+  "libs": "dplyr"
  },
  "r-1adefault": {
-  "text": "[1] \"plus\"  \"other\""
+  "text": "[1] \"plus\"  \"other\"",
+  "libs": "dplyr"
  },
  "r-recode2nvalues14x18-yfy-3i-yfemaley15": {
-  "text": "[1] \"female\" \"male\"   NA"
+  "text": "[1] \"female\" \"male\"   NA",
+  "libs": "dplyr"
  },
  "r-recode2nvalues-and-replace2nvalues": {
-  "text": "[1] \"female\" \"m\"      \"x\"\n[1] \"female\" NA       NA"
+  "text": "[1] \"female\" \"m\"      \"x\"\n[1] \"female\" NA       NA",
+  "libs": "dplyr"
  },
  "r-starts2nwith18-ends2nwith18-contains18-w": {
-  "text": "[1] \"q_a\" \"q_b\"\n[1] \"q_a\" \"q_b\"\n[1] \"id\"  \"q_a\" \"q_b\""
+  "text": "[1] \"q_a\" \"q_b\"\n[1] \"q_a\" \"q_b\"\n[1] \"id\"  \"q_a\" \"q_b\"",
+  "libs": "dplyr"
  },
  "r-group2nby14shop15-3g1q-summarise141a1a1a": {
-  "text": "# A tibble: 2 x 2\n  shop  total\n  <chr> <dbl>\n1 a         4\n2 b         5"
+  "text": "# A tibble: 2 x 2\n  shop  total\n  <chr> <dbl>\n1 a         4\n2 b         5",
+  "libs": "dplyr"
  },
  "r-ungroup1415": {
-  "text": "# A tibble: 3 x 4\n  shop    qty     n   all\n  <chr> <dbl> <int> <int>\n1 a         1     2     3\n2 a         3     2     3\n3 b         5     1     3"
+  "text": "# A tibble: 3 x 4\n  shop    qty     n   all\n  <chr> <dbl> <int> <int>\n1 a         1     2     3\n2 a         3     2     3\n3 b         5     1     3",
+  "libs": "dplyr"
  },
  "r-summarise1415": {
-  "text": "# A tibble: 2 x 3\n  shop  total     n\n  <chr> <dbl> <int>\n1 a         4     2\n2 b         5     1"
+  "text": "# A tibble: 2 x 3\n  shop  total     n\n  <chr> <dbl> <int>\n1 a         4     2\n2 b         5     1",
+  "libs": "dplyr"
  },
  "r-mutate1415-with-1aby": {
-  "text": "# A tibble: 3 x 3\n  team    pts   avg\n  <chr> <dbl> <dbl>\n1 r         4     6\n2 b         6     6\n3 r         8     6"
+  "text": "# A tibble: 3 x 3\n  team    pts   avg\n  <chr> <dbl> <dbl>\n1 r         4     6\n2 b         6     6\n3 r         8     6",
+  "libs": "dplyr"
  },
  "r-mutate14avg-1p-mean14pts1518-1aby-1p-tea": {
-  "text": "# A tibble: 3 x 3\n  team    pts   avg\n  <chr> <dbl> <dbl>\n1 r         4     6\n2 b         6     6\n3 r         8     6"
+  "text": "# A tibble: 3 x 3\n  team    pts   avg\n  <chr> <dbl> <dbl>\n1 r         4     6\n2 b         6     6\n3 r         8     6",
+  "libs": "dplyr"
  },
  "r-mutate1415": {
-  "text": "# A tibble: 3 x 3\n      x double big\n  <int>  <dbl> <lgl>\n1     1      2 FALSE\n2     2      4 TRUE\n3     3      6 TRUE"
+  "text": "# A tibble: 3 x 3\n      x double big\n  <int>  <dbl> <lgl>\n1     1      2 FALSE\n2     2      4 TRUE\n3     3      6 TRUE",
+  "libs": "dplyr"
  },
  "r-1aby": {
-  "text": "# A tibble: 2 x 2\n  shop  total\n  <chr> <dbl>\n1 a         4\n2 b         5"
+  "text": "# A tibble: 2 x 2\n  shop  total\n  <chr> <dbl>\n1 a         4\n2 b         5",
+  "libs": "dplyr"
  },
  "r-n1415": {
-  "text": "# A tibble: 2 x 2\n  shop      n\n  <chr> <int>\n1 a         2\n2 b         1\n# A tibble: 2 x 2\n  shop      n\n  <chr> <int>\n1 a         2\n2 b         1"
+  "text": "# A tibble: 2 x 2\n  shop      n\n  <chr> <int>\n1 a         2\n2 b         1\n# A tibble: 2 x 2\n  shop      n\n  <chr> <int>\n1 a         2\n2 b         1",
+  "libs": "dplyr"
  },
  "r-n2ndistinct": {
-  "text": "[1] 2\n[1] 2"
+  "text": "[1] 2\n[1] 2",
+  "libs": "dplyr"
  },
  "r-tidyselect": {
-  "text": "[1] \"a\" \"b\"\n[1] \"a\" \"b\""
+  "text": "[1] \"a\" \"b\"\n[1] \"a\" \"b\"",
+  "libs": "dplyr"
  },
  "r-all2nof": {
-  "text": "# A tibble: 1 x 1\n      a\n  <dbl>\n1     1\nError: i In argument: `all_of(want)`.\nCaused by error in `all_of()`:\n! Can't subset elements that don't exist.\nx Element `z` doesn't exist."
+  "text": "# A tibble: 1 x 1\n      a\n  <dbl>\n1     1\nError: i In argument: `all_of(want)`.\nCaused by error in `all_of()`:\n! Can't subset elements that don't exist.\nx Element `z` doesn't exist.",
+  "libs": "dplyr"
  },
  "r-any2nof": {
-  "text": "# A tibble: 1 x 1\n      a\n  <dbl>\n1     1"
+  "text": "# A tibble: 1 x 1\n      a\n  <dbl>\n1     1",
+  "libs": "dplyr"
  },
  "r-with2nties-1p-FALSE": {
-  "text": "# A tibble: 3 x 2\n  p       eur\n  <chr> <dbl>\n1 a         9\n2 b         7\n3 c         7\n# A tibble: 2 x 2\n  p       eur\n  <chr> <dbl>\n1 a         9\n2 b         7"
+  "text": "# A tibble: 3 x 2\n  p       eur\n  <chr> <dbl>\n1 a         9\n2 b         7\n3 c         7\n# A tibble: 2 x 2\n  p       eur\n  <chr> <dbl>\n1 a         9\n2 b         7",
+  "libs": "dplyr"
  },
  "r-left2njoin": {
-  "text": "# A tibble: 2 x 2\n     id city\n  <dbl> <chr>\n1     1 <NA>\n2     2 Lux"
+  "text": "# A tibble: 2 x 2\n     id city\n  <dbl> <chr>\n1     1 <NA>\n2     2 Lux",
+  "libs": "dplyr"
  },
  "r-full2njoin": {
-  "text": "# A tibble: 3 x 3\n     id x     city\n  <int> <chr> <chr>\n1     1 p     <NA>\n2     2 q     Lux\n3     3 <NA>  Trier"
+  "text": "# A tibble: 3 x 3\n     id x     city\n  <int> <chr> <chr>\n1     1 p     <NA>\n2     2 q     Lux\n3     3 <NA>  Trier",
+  "libs": "dplyr"
  },
  "r-join2nby14id-1p1p-person2nid15": {
-  "text": "# A tibble: 2 x 2\n     id city\n  <dbl> <chr>\n1     1 <NA>\n2     2 Lux"
+  "text": "# A tibble: 2 x 2\n     id city\n  <dbl> <chr>\n1     1 <NA>\n2     2 Lux",
+  "libs": "dplyr"
  },
  "r-semi2njoin18-anti2njoin": {
-  "text": "# A tibble: 1 x 1\n     id\n  <int>\n1     2\n# A tibble: 2 x 1\n     id\n  <int>\n1     1\n2     3"
+  "text": "# A tibble: 1 x 1\n     id\n  <int>\n1     2\n# A tibble: 2 x 1\n     id\n  <int>\n1     1\n2     3",
+  "libs": "dplyr"
  },
  "r-age-1q1p-from": {
-  "text": "# A tibble: 4 x 3\n    age  from band\n  <dbl> <dbl> <chr>\n1    10     0 child\n2    70     0 child\n3    70    18 adult\n4    70    65 senior"
+  "text": "# A tibble: 4 x 3\n    age  from band\n  <dbl> <dbl> <chr>\n1    10     0 child\n2    70     0 child\n3    70    18 adult\n4    70    65 senior",
+  "libs": "dplyr"
  },
  "r-closest1415": {
-  "text": "# A tibble: 2 x 3\n    age  from band\n  <dbl> <dbl> <chr>\n1    10     0 child\n2    70    65 senior"
+  "text": "# A tibble: 2 x 3\n    age  from band\n  <dbl> <dbl> <chr>\n1    10     0 child\n2    70    65 senior",
+  "libs": "dplyr"
  },
  "r-bind2ncols": {
-  "text": "# A tibble: 2 x 2\n      x y\n  <int> <chr>\n1     1 a\n2     2 b"
+  "text": "# A tibble: 2 x 2\n      x y\n  <int> <chr>\n1     1 a\n2     2 b",
+  "libs": "dplyr"
  },
  "r-bind2nrows14jan18-feb18-1aid-1p-ymonthy1": {
-  "text": "# A tibble: 2 x 3\n  month     x y\n  <chr> <dbl> <chr>\n1 jan       1 <NA>\n2 feb       2 new"
+  "text": "# A tibble: 2 x 3\n  month     x y\n  <chr> <dbl> <chr>\n1 jan       1 <NA>\n2 feb       2 new",
+  "libs": "dplyr"
  },
  "r-separate2nlonger2ndelim14parts18-delim-1": {
-  "text": "# A tibble: 3 x 2\n     id parts\n  <int> <chr>\n1     1 a\n2     1 b\n3     2 c"
+  "text": "# A tibble: 3 x 2\n     id parts\n  <int> <chr>\n1     1 a\n2     1 b\n3     2 c",
+  "libs": "dplyr tidyr"
  },
  "r-names2nprefix": {
-  "text": "# A tibble: 2 x 3\n     id week      n\n  <dbl> <chr> <dbl>\n1     1 1         5\n2     1 2         7"
+  "text": "# A tibble: 2 x 3\n     id week      n\n  <dbl> <chr> <dbl>\n1     1 1         5\n2     1 2         7",
+  "libs": "dplyr tidyr"
  },
  "r-names2ntransform": {
-  "text": "# A tibble: 1 x 3\n     id  year value\n  <dbl> <int> <dbl>\n1     1  2024     5"
+  "text": "# A tibble: 1 x 3\n     id  year value\n  <dbl> <int> <dbl>\n1     1  2024     5",
+  "libs": "dplyr tidyr"
  },
  "r-names2npattern": {
-  "text": "# A tibble: 2 x 3\n     id year  value\n  <dbl> <chr> <dbl>\n1     1 2024      5\n2     1 2025      6"
+  "text": "# A tibble: 2 x 3\n     id year  value\n  <dbl> <chr> <dbl>\n1     1 2024      5\n2     1 2025      6",
+  "libs": "dplyr tidyr"
  },
  "r-List-column": {
-  "text": "# A tibble: 2 x 2\n     id v\n  <int> <list>\n1     1 <int [3]>\n2     2 <chr [1]>\n# A tibble: 2 x 2\n  g     data\n  <chr> <list>\n1 a     <tibble [2 x 1]>\n2 b     <tibble [1 x 1]>"
+  "text": "# A tibble: 2 x 2\n     id v\n  <int> <list>\n1     1 <int [3]>\n2     2 <chr [1]>\n# A tibble: 2 x 2\n  g     data\n  <chr> <list>\n1 a     <tibble [2 x 1]>\n2 b     <tibble [1 x 1]>",
+  "libs": "dplyr tidyr"
  },
  "r-unnest1415": {
-  "text": "# A tibble: 3 x 2\n  g         x\n  <chr> <int>\n1 a         1\n2 a         2\n3 b         3"
+  "text": "# A tibble: 3 x 2\n  g         x\n  <chr> <int>\n1 a         1\n2 a         2\n3 b         3",
+  "libs": "dplyr tidyr"
  },
  "r-split1415-plus-map1415": {
-  "text": "a b\n2 5"
+  "text": "a b\n2 5",
+  "libs": "dplyr purrr"
  },
  "r-world-3g1q-split143iland15-3g1q-map142k1": {
-  "text": "A B\n2 1"
+  "text": "A B\n2 1",
+  "libs": "dplyr purrr lubridate"
  },
  "r-broom": {
-  "text": "# A tibble: 2 x 5\n  term        estimate std.error statistic  p.value\n  <chr>          <dbl>     <dbl>     <dbl>    <dbl>\n1 (Intercept)    37.3      1.88      19.9  8.24e-19\n2 wt             -5.34     0.559     -9.56 1.29e-10"
+  "text": "# A tibble: 2 x 5\n  term        estimate std.error statistic  p.value\n  <chr>          <dbl>     <dbl>     <dbl>    <dbl>\n1 (Intercept)    37.3      1.88      19.9  8.24e-19\n2 wt             -5.34     0.559     -9.56 1.29e-10",
+  "libs": "ggplot2"
  },
  "r-tidy1415": {
-  "text": "# A tibble: 2 x 5\n  term        estimate std.error statistic  p.value\n  <chr>          <dbl>     <dbl>     <dbl>    <dbl>\n1 (Intercept)    37.3      1.88      19.9  8.24e-19\n2 wt             -5.34     0.559     -9.56 1.29e-10"
+  "text": "# A tibble: 2 x 5\n  term        estimate std.error statistic  p.value\n  <chr>          <dbl>     <dbl>     <dbl>    <dbl>\n1 (Intercept)    37.3      1.88      19.9  8.24e-19\n2 wt             -5.34     0.559     -9.56 1.29e-10",
+  "libs": "ggplot2"
  },
  "r-glance1415": {
-  "text": "# A tibble: 1 x 3\n  r.squared  p.value  nobs\n      <dbl>    <dbl> <int>\n1     0.753 1.29e-10    32"
+  "text": "# A tibble: 1 x 3\n  r.squared  p.value  nobs\n      <dbl>    <dbl> <int>\n1     0.753 1.29e-10    32",
+  "libs": "dplyr ggplot2"
  },
  "r-augment1415": {
-  "text": "# A tibble: 2 x 4\n    mpg    wt .fitted .resid\n  <dbl> <dbl>   <dbl>  <dbl>\n1    21  2.62    23.3 -2.28\n2    21  2.88    21.9 -0.920"
+  "text": "# A tibble: 2 x 4\n    mpg    wt .fitted .resid\n  <dbl> <dbl>   <dbl>  <dbl>\n1    21  2.62    23.3 -2.28\n2    21  2.88    21.9 -0.920",
+  "libs": "dplyr ggplot2"
  },
  "r-coef14m15": {
-  "text": "(Intercept)          wt\n  37.285126   -5.344472\n[1] -5.344472"
+  "text": "(Intercept)          wt\n  37.285126   -5.344472\n[1] -5.344472",
+  "libs": "ggplot2"
  },
  "r-summary14m15": {
-  "text": "[1] 0.7528328"
+  "text": "[1] 0.7528328",
+  "libs": "ggplot2"
  },
  "r-R4y": {
-  "text": "[1] 0.7528328\n[1] 0.7528328"
+  "text": "[1] 0.7528328\n[1] 0.7528328",
+  "libs": "ggplot2"
  },
  "r-library1415": {
-  "text": "[1] 3"
+  "text": "[1] 3",
+  "libs": "stringr"
  },
  "r-pkg1m1mfun1415": {
-  "text": "[1] 2\n[1] 1"
+  "text": "[1] 2\n[1] 1",
+  "libs": "dplyr"
  },
  "r-filter1415": {
-  "text": "# A tibble: 2 x 1\n      x\n  <int>\n1     3\n2     4\nTime Series:\nStart = 1\nEnd = 5\nFrequency = 1\n[1] NA  2  3  4 NA"
+  "text": "# A tibble: 2 x 1\n      x\n  <int>\n1     3\n2     4\nTime Series:\nStart = 1\nEnd = 5\nFrequency = 1\n[1] NA  2  3  4 NA",
+  "libs": "dplyr"
  },
  "r-select18-across": {
-  "text": "# A tibble: 1 x 3\n  shop     kg   eur\n  <chr> <dbl> <dbl>\n1 a       1.2   5.7\n# A tibble: 1 x 5\n  shop     kg   eur kg_double eur_double\n  <chr> <dbl> <dbl>     <dbl>      <dbl>\n1 a      1.23  5.68      2.47       11.4"
+  "text": "# A tibble: 1 x 3\n  shop     kg   eur\n  <chr> <dbl> <dbl>\n1 a       1.2   5.7\n# A tibble: 1 x 5\n  shop     kg   eur kg_double eur_double\n  <chr> <dbl> <dbl>     <dbl>      <dbl>\n1 a      1.23  5.68      2.47       11.4",
+  "libs": "dplyr"
  },
  "r-data-frame": {
   "text": "[1] 30 25\n[1] TRUE\n[1] 2"
  },
  "r-lm1415": {
-  "text": "(Intercept)          wt\n  37.285126   -5.344472"
+  "text": "(Intercept)          wt\n  37.285126   -5.344472",
+  "libs": "ggplot2"
+ },
+ "r-merge1415": {
+  "text": "  id x y\n1  2 q r\n  id x    y\n1  1 p <NA>\n2  2 q    r"
  },
  "r-aes1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-ggplot1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-geom2npoint14colour-1p-yredy18-size-1p-3": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-aes14group-1p-country15": {
-  "plot": true
+  "plot": true,
+  "libs": "dplyr lubridate ggplot2"
  },
  "r-17": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-A-plot-as-an-object": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-geom2nbar": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-geom2ncol": {
-  "plot": true
+  "plot": true,
+  "libs": "dplyr ggplot2"
  },
  "r-geom2njitter14width-1p-01a115": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-geom2nboxplot1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-geom2nviolin1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-geom2nhistogram1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-after2nstat1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-factor14x18-levels-1p-1a1a1a15": {
-  "text": "[1] \"Mon\" \"Tue\" \"Wed\"\nf\nMon Tue Wed\n  1   2   0"
+  "text": "[1] \"Mon\" \"Tue\" \"Wed\"\nf\nMon Tue Wed\n  1   2   0",
+  "libs": "lubridate"
  },
  "r-fct2nreorder": {
-  "plot": true
+  "plot": true,
+  "libs": "dplyr forcats ggplot2"
  },
  "r-scale2ny2nlog101415": {
-  "plot": true
+  "plot": true,
+  "libs": "dplyr ggplot2"
  },
  "r-scale2ncolour2nviridis2nc1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-theme1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-facet2nwrap": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-facet2ngrid": {
-  "plot": true
+  "plot": true,
+  "libs": "lubridate ggplot2"
  },
  "r-annotate": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-inherit1aaes-1p-FALSE": {
-  "plot": true
+  "plot": true,
+  "libs": "dplyr ggplot2"
  },
  "r-guides1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-element2ntext18-element2nline18-element2": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-element2nblank1415": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  },
  "r-legend": {
-  "plot": true
+  "plot": true,
+  "libs": "ggplot2"
  }
 }
