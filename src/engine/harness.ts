@@ -112,6 +112,9 @@ def _seen(v):
 
 def _note(name, v, ns):
     """How v hangs together with other names. This is where most Python surprises come from."""
+    if isinstance(v, list):
+        inner = [id(x) for x in v if isinstance(x, (list, dict, set))]
+        if len(set(inner)) < len(inner): return "one inner object is in here more than once"
     for n, o in ns.items():
         if n == name or n.startswith("_") or not _seen(o): continue
         kind = type(v).__name__
