@@ -75,7 +75,7 @@ function LessonPage({ l }: { l: Lesson }) {
 }
 
 /** Runs a queue of mixed exercises. Missed cards and predictions come back at the end of the same session. */
-function Session({ ids, title, mode = 'review', after }: { ids: string[]; title: string; mode?: Mode; after: () => JSX.Element }) {
+function Session({ ids, title, mode = 'review', after }: { ids: string[]; title: string; mode?: Mode; after: () => React.JSX.Element }) {
   const [q, setQ] = useState(ids)
   const [i, setI] = useState(0)
   useEffect(() => { for (const id of ids) { const r = reps.get(id)!; if (r.kind === 'ex' && r.ex.t === 'code') warm(r.ex.lang) } }, [])

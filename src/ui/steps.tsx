@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { Card, Code, Idea, Predict } from '../content/types'
+import type { Ask, Card, Code, Idea, Predict } from '../content/types'
 import type { RunResult, Job, Lang } from '../engine/types'
-import { reveals, type Ask } from '../content/reveals'
 import { runPython } from '../engine/python'
 import { runR } from '../engine/r'
 import { get, set, type Grade } from '../store'
@@ -161,7 +160,6 @@ export function CodeStep({ s, mode, onDone }: { s: Code; mode: Mode; onDone: (g:
   const tries = useRef(new Set([bare(s.start ?? ''), '']))
   const [count, setCount] = useState(0)
   const feedback = useRef<HTMLDivElement>(null)
-  const rev = reveals[s.id]
   const lines = s.sol.split('\n').filter((l) => l.trim()).length
 
   const edit = (v: string) => { setSrc(v); if (mode === 'lesson' && phase === 'work') set({ drafts: { ...get().drafts, [s.id]: v } }) }
@@ -203,9 +201,9 @@ export function CodeStep({ s, mode, onDone }: { s: Code; mode: Mode; onDone: (g:
       <p className="tag">The answer, step by step</p>
       <h2><Rich text={s.q} /></h2>
       <CodeView lang={s.lang} code={s.sol} />
-      <ol className="walk">{rev.walk.map((w) => <li key={w}><Rich text={w} /></li>)}</ol>
+      <ol className="walk">{s.walk.map((w) => <li key={w}><Rich text={w} /></li>)}</ol>
       <Note tone="info"><strong>The idea to keep:</strong> <Rich text={s.why} /></Note>
-      {!asked ? <Followups asks={rev.ask} onDone={() => setAsked(true)} /> : <>
+      {!asked ? <Followups asks={s.ask} onDone={() => setAsked(true)} /> : <>
         <label className="field">In your own words: why does this work? Say it out loud, or jot it down.
           <textarea rows={2} value={get().notes[s.id] ?? ''} onChange={(e) => set({ notes: { ...get().notes, [s.id]: e.target.value } })} /></label>
         <div className="foot"><button className="go" onClick={() => { setPhase('memory'); setSrc(s.start ?? '') }}>Hide it. I'll write it from memory</button></div></>}

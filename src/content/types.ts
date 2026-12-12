@@ -14,7 +14,11 @@ export interface Code {
   t: 'code'; id: string; lang: Lang; q: string
   setup?: string; start?: string; sol: string; tests?: string[]
   must?: string[]; ban?: string[]; hints: string[]; why: string; boss?: boolean
+  /** The reveal: the solution one step at a time, then follow-up questions. */
+  walk: string[]; ask: Ask[]
 }
+/** Question, options, index of the right one, why. */
+export type Ask = [string, string[], number, string]
 export type Step = Idea | Predict | Code
 export interface Card { id: string; f: string; b: string; oral?: boolean }
 export interface Lesson { id: string; title: string; blurb: string; lang: Lang; steps: Step[]; cards: Card[] }
