@@ -45,7 +45,7 @@ function Term({ entry, children }: { entry: Entry; children: string }) {
       chain.push(me.current)
     }
     setOpen((now) => (now === 'pin' ? now : how))
-    if (focus) requestAnimationFrame(() => box.current?.focus())
+    if (focus) setTimeout(() => box.current?.focus(), 30)
   }
   const hide = () => { const i = me.current ? chain.indexOf(me.current) : -1; if (i >= 0) closeFrom(i) }
   useEffect(() => () => { clearTimeout(timer.current); hide() }, [])
