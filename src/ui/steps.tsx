@@ -199,7 +199,7 @@ export function CodeStep({ s, mode, onDone }: { s: Code; mode: Mode; onDone: (g:
   if (phase === 'reveal') return (
     <section className="step">
       <p className="tag">The answer, step by step</p>
-      <h2><Rich text={s.q} /></h2>
+      <h2 className="task"><Rich text={s.q} /></h2>
       <CodeView lang={s.lang} code={s.sol} />
       <ol className="walk">{s.walk.map((w) => <li key={w}><Rich text={w} /></li>)}</ol>
       <Note tone="info"><strong>The idea to keep:</strong> <Rich text={s.why} /></Note>
