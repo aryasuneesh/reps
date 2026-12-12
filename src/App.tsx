@@ -100,7 +100,7 @@ function ReviewPage() {
   if (!ids.length) { const n = nextLesson(); return <section className="step"><h2>Nothing due right now</h2><p className="lead">Your reviews come back on the day you are about to forget them.</p><div className="foot">{n && <a className="go" href={`#/learn/${n.id}`}>Learn: {n.title}</a>}<a className="soft" href="#/drill">Mixed drill instead</a></div></section> }
   return <Session ids={ids} title="Review" after={() => {
     const more = due().length, n = nextLesson()
-    return <Finish title="Reps done" lines={[`+${get().xp - xp0} XP. Streak: ${streak(get().days)} days.`]} next={more ? { href: '#/review/' + Date.now(), label: `${more} more due` } : n && { href: `#/learn/${n.id}`, label: `Next: ${n.title}` }} />
+    return <Finish title="Reps done" lines={[`+${get().xp - xp0} XP. Streak: day ${streak(get().days)}.`]} next={more ? { href: '#/review/' + Date.now(), label: `${more} more due` } : n && { href: `#/learn/${n.id}`, label: `Next: ${n.title}` }} />
   }} />
 }
 
