@@ -58,6 +58,18 @@ for (const m of course) {
 }
 for (const id of byId.keys()) if (chapters.find((c) => c.lessons.some((l) => l.id === id)).exam && !course.some((m) => m.lessons.includes(id))) fail(id, 'exam lesson not linked to a module')
 
+// Every function call named in an explanation needs a pop-up, and every pop-up must be reachable.
+const { scan, entries } = await load('src/content/gloss/index.ts')
+const PLAIN = ['f(x, y)'] // placeholders, not functions
+const reached = new Set()
+for (const l of chapters.flatMap((c) => c.lessons)) for (const s of l.steps) if (s.t === 'idea') for (const t of [s.say, s.why, s.alt, s.hood]) if (t) {
+  const hits = scan(t, s.lang, l.id)
+  hits.forEach((h) => reached.add(h.id))
+  for (const m of t.matchAll(/[\w.:]*\w\([^)]*\)?/g)) if (!PLAIN.includes(m[0]) && !hits.some((h) => h.from < m.index + m[0].length && h.to > m.index)) fail(l.id, `no pop-up for ${m[0]}`)
+}
+for (const e of entries) for (const t of [e.what, e.how, e.trap]) scan(t, e.lang).forEach((h) => reached.add(h.id))
+for (const e of entries) if (!reached.has(e.id)) fail(e.id, 'pop-up that no text links to')
+
 const codes = all.filter((s) => s.t === 'code' && (!only || s.lang === only || s.id.startsWith(only)))
 const judge = (s, label, err, results) => {
   const pass = !err && results.length === s.tests.length && results.every((r) => r.ok)
@@ -99,7 +111,7 @@ say <- function(id, label, v) { for (x in v) cat(id, label, gsub("\\n", " / ", x
     if (label === 'solution') for (const x of results) if (/^Error/.test(x.want) || x.want === 'NULL') fail(s.id, `odd expected value for ${x.t}: ${x.want}`)
   }
 }
-console.log(`${course.length} course modules`)
+console.log(`${course.length} course modules, ${entries.length} pop-ups`)
 console.log(`${codes.length} coding exercises (${py.length} Python, ${rs.length} R), ${all.filter((s) => s.t === 'predict').length} predictions, ${all.filter((s) => !s.t).length} cards`)
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
 console.log('All good.')

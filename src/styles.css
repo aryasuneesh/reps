@@ -144,3 +144,21 @@ meter::-webkit-meter-bar { background: #3a3f63; border: 0; } meter::-webkit-mete
   .links { order: 3; flex: 1 0 100%; flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; padding-bottom: .25rem; }
   .tools { margin-left: auto; }
 }
+
+/* Pop-ups for functions and expressions, also inside each other. */
+.term { cursor: help; text-decoration: underline dotted 2px var(--b); text-underline-offset: .22em; border-radius: 4px; overflow-wrap: anywhere; }
+.term.mono { font-size: .92em; } .term:hover, .term[aria-expanded=true] { background: var(--info-bg); text-decoration-style: solid; }
+.term.seen { cursor: default; text-decoration: none; color: var(--mute); background: none; }
+.pop { position: fixed; width: min(34rem, calc(100vw - 24px)); overflow: auto; overscroll-behavior: contain; display: grid; gap: .7rem; grid-template-columns: minmax(0, 1fr); align-content: start; padding: 1rem 1.15rem 1.15rem; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 16px; box-shadow: 0 10px 30px #0006; font: 400 1rem/1.5 var(--body); text-align: left; }
+.pop.pinned { border-color: var(--b); } .pop:focus { outline: none; }
+.pop-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; } .pop-head b { font-size: 1.15rem; overflow-wrap: anywhere; } .pop-head b:not(.mono) { font-family: var(--display); }
+.pop-head small { display: block; color: var(--mute); font-family: var(--mono); font-size: .8rem; overflow-wrap: anywhere; }
+.pop-x { flex: none; width: 36px; height: 36px; margin: -.3rem -.4rem 0 0; background: none; border: 0; border-radius: 10px; cursor: pointer; font-size: 1.05rem; } .pop-x:hover { background: var(--sunk); }
+.pop .codeview { font-size: .92rem; } .pop .codeview .cm-content { padding: .6rem .7rem !important; }
+.pop-out { margin-top: -.35rem; padding: .1rem 0 .1rem .8rem; border-left: 4px solid var(--a); font-size: .85rem; line-height: 1.45; white-space: pre; overflow-x: auto; overflow-wrap: normal; }
+.pop-plot { width: 100%; height: auto; border-radius: 10px; background: #fff; }
+.pop-trap { background: var(--bad-bg); border-radius: 10px; padding: .55rem .8rem; }
+@media (max-width: 640px) {
+  .pop { left: 0; right: 0; bottom: 0; width: auto; max-height: 72vh; border-width: 2px 0 0; border-radius: 20px 20px 0 0; padding-bottom: 1.6rem; }
+  .pop-x { width: 44px; height: 44px; }
+}

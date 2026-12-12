@@ -71,7 +71,7 @@ function LessonPage({ l }: { l: Lesson }) {
   }
   return <>
     <Bar at={i} of={steps.length} label="Lesson progress" left={l.title} />
-    {s.t === 'idea' ? <IdeaView key={l.id + i} s={s} onDone={next} /> : s.t === 'predict' ? <PredictView key={s.id} s={s} cold={i === 0 && l.lang !== 'r'} onDone={ex} /> : <CodeStep key={s.id} s={s} mode="lesson" onDone={ex} />}
+    {s.t === 'idea' ? <IdeaView key={l.id + i} s={s} lesson={l.id} onDone={next} /> : s.t === 'predict' ? <PredictView key={s.id} s={s} cold={i === 0 && l.lang !== 'r'} onDone={ex} /> : <CodeStep key={s.id} s={s} mode="lesson" onDone={ex} />}
   </>
 }
 

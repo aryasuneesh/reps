@@ -6,24 +6,27 @@ import { runR } from '../engine/r'
 import { get, set, type Grade } from '../store'
 import { burst, chime, CodeView, Editor, Note, Rich, Stage } from './bits'
 import { GgLab, RegexLab } from './labs'
+import { GlossRich } from './term'
 
 export type Mode = 'lesson' | 'review' | 'exam'
 export const run = (lang: Lang, job: Job) => (lang === 'py' ? runPython(job) : runR(job))
 export const LANG = { py: 'Python', r: 'R' }
 
-export function IdeaView({ s, onDone }: { s: Idea; onDone: () => void }) {
+export function IdeaView({ s, lesson, onDone }: { s: Idea; lesson: string; onDone: () => void }) {
+  const rich = (text: string) => <GlossRich text={text} lang={s.lang} lesson={lesson} />
   return (
     <section className="step">
       <h2>{s.title}</h2>
-      <p className="lead"><Rich text={s.say} /></p>
+      <p className="lead">{rich(s.say)}</p>
       {s.scene && <Stage scene={s.scene} />}
       {s.lab === 'ggplot' && <GgLab />}
       {s.lab === 'regex' && <RegexLab />}
       {s.code && <CodeView lang={s.lang ?? 'py'} code={s.code} />}
+      {Object.keys(get().done).length < 3 && <p className="hint-line">Dotted words open a pop-up: hover, or tap.</p>}
       <dl className="whys">
-        {s.why && <div><dt>Why this</dt><dd><Rich text={s.why} /></dd></div>}
-        {s.alt && <div><dt>Other ways</dt><dd><Rich text={s.alt} /></dd></div>}
-        {s.hood && <div><dt>Under the hood</dt><dd><Rich text={s.hood} /></dd></div>}
+        {s.why && <div><dt>Why this</dt><dd>{rich(s.why)}</dd></div>}
+        {s.alt && <div><dt>Other ways</dt><dd>{rich(s.alt)}</dd></div>}
+        {s.hood && <div><dt>Under the hood</dt><dd>{rich(s.hood)}</dd></div>}
       </dl>
       <div className="foot"><button className="go" onClick={onDone}>Got it</button></div>
     </section>
@@ -59,7 +62,7 @@ export function PredictView({ s, cold, onDone }: { s: Predict; cold?: boolean; o
       {s.code && <CodeView lang={s.lang} code={s.code} />}
       <Options opts={s.opts} pick={pick} answer={s.a} shown={shown} onPick={setPick} />
       {shown && <Note tone={ok ? 'good' : 'bad'}>
-        <strong>{ok ? (sure ? 'Right.' : 'Right, and now you know why.') : sure ? 'Sure, but wrong. This one is worth remembering.' : 'Not this time.'}</strong> <Rich text={s.why} /></Note>}
+        <strong>{ok ? (sure ? 'Right.' : 'Right, and now you know why.') : sure ? 'Sure, but wrong. This one is worth remembering.' : 'Not this time.'}</strong> <GlossRich text={s.why} lang={s.lang} lesson={s.id.split('-')[0]} /></Note>}
       <div className="foot">
         {!shown ? <>
           <button className="go" disabled={pick === null} onClick={() => lock(true)}>I'm sure</button>
@@ -201,8 +204,8 @@ export function CodeStep({ s, mode, onDone }: { s: Code; mode: Mode; onDone: (g:
       <p className="tag">The answer, step by step</p>
       <h2 className="task"><Rich text={s.q} /></h2>
       <CodeView lang={s.lang} code={s.sol} />
-      <ol className="walk">{s.walk.map((w) => <li key={w}><Rich text={w} /></li>)}</ol>
-      <Note tone="info"><strong>The idea to keep:</strong> <Rich text={s.why} /></Note>
+      <ol className="walk">{s.walk.map((w) => <li key={w}><GlossRich text={w} lang={s.lang} lesson={s.id.split('-')[0]} /></li>)}</ol>
+      <Note tone="info"><strong>The idea to keep:</strong> <GlossRich text={s.why} lang={s.lang} lesson={s.id.split('-')[0]} /></Note>
       {!asked ? <Followups asks={s.ask} onDone={() => setAsked(true)} /> : <>
         <label className="field">In your own words: why does this work? Say it out loud, or jot it down.
           <textarea rows={2} value={get().notes[s.id] ?? ''} onChange={(e) => set({ notes: { ...get().notes, [s.id]: e.target.value } })} /></label>
@@ -225,7 +228,7 @@ export function CodeStep({ s, mode, onDone }: { s: Code; mode: Mode; onDone: (g:
           <div className="diff"><div><b>You got</b><pre>{failed.got}</pre></div><div><b>Expected</b><pre>{failed.want}</pre></div></div></Note>}
       </div>
       {phase === 'passed' ? <>
-        <Note tone="good"><strong>{recalled ? 'Written from memory. It comes back tomorrow to make it stick.' : 'That works.'}</strong> <Rich text={s.why} /></Note>
+        <Note tone="good"><strong>{recalled ? 'Written from memory. It comes back tomorrow to make it stick.' : 'That works.'}</strong> <GlossRich text={s.why} lang={s.lang} lesson={s.id.split('-')[0]} /></Note>
         <button className="link" onClick={() => setOurs(!ours)} aria-expanded={ours}>{ours ? 'Hide our version' : 'Compare with our version'}</button>
         {ours && <CodeView lang={s.lang} code={s.sol} />}
         <div className="foot"><button className="go" onClick={() => finish(grade)}>Continue</button></div>

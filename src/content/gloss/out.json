@@ -1,0 +1,956 @@
+{
+ "py-b-1p-a": {
+  "text": "[1, 2, 3]"
+ },
+ "py-a2j1m2l": {
+  "text": "[1, 2, 3]\nFalse"
+ },
+ "py-list14a15": {
+  "text": "False\n['a', 'b', 'c']\n[0, 1, 2, 3]"
+ },
+ "py-copy1415": {
+  "text": "[1, [2, 3, 4]]"
+ },
+ "py-copy1adeepcopy": {
+  "text": "[1, [2, 3]]\n[1, [2, 3, 4]]"
+ },
+ "py-a-is-b": {
+  "text": "True\nFalse"
+ },
+ "py-a-1p1p-b": {
+  "text": "True\nFalse\nTrue"
+ },
+ "py-id": {
+  "text": "True"
+ },
+ "py-2jrow2j1m2l-for-row-in-grid2l": {
+  "text": "[[0, 0], [0, 0]]"
+ },
+ "py-16-1b-1b1b-11": {
+  "text": "3.5\n3\n1\n-4"
+ },
+ "py-not18-and18-or": {
+  "text": "True\nFalse\n'empty'"
+ },
+ "py-6-12-3": {
+  "text": "('0b110', '0b11')\n2\n7"
+ },
+ "py-12-and-3g": {
+  "text": "0    False\n1     True\n2    False\ndtype: bool"
+ },
+ "py-None": {
+  "text": "True\nhi\nTrue"
+ },
+ "py-TypeError": {
+  "text": "TypeError: can only concatenate str (not \"int\") to str\n7\nTypeError: '<' not supported between instances of 'NoneType' and 'int'"
+ },
+ "py-pop": {
+  "text": "1\n0\n3\n[1, 2]"
+ },
+ "py-hashing": {
+  "text": "42\nTrue\nTypeError: unhashable type: 'list'"
+ },
+ "py-collections": {
+  "text": "Counter({'a': 3, 'n': 2, 'b': 1})"
+ },
+ "py-Counter": {
+  "text": "Counter({'red': 2, 'blue': 1})\n0\nTrue"
+ },
+ "py-defaultdict": {
+  "text": "{'a': [1, 2]}"
+ },
+ "py-most2ncommon": {
+  "text": "[('a', 3), ('n', 2)]"
+ },
+ "py-s2ja1mb2l": {
+  "text": "'yth'\n'python'\n'on'\n'nohtyp'"
+ },
+ "py-reverse1415": {
+  "text": "None\n[3, 2, 1]"
+ },
+ "py-reversed": {
+  "text": "3\n2\n1\n[3, 2, 1]"
+ },
+ "py-enumerate": {
+  "text": "0 a\n1 b\n[(1, 'a'), (2, 'b')]"
+ },
+ "py-zip": {
+  "text": "[('Ana', 90), ('Ben', 70)]\n{'x': 1, 'y': 2}\n[(1, 4), (2, 5)]\nValueError: zip() argument 2 is shorter than argument 1"
+ },
+ "py-range": {
+  "text": "[0, 1, 2, 3]\n[2, 5, 8]\n[0, 1]"
+ },
+ "py-lazy": {
+  "text": "(1, 3)\n[(2, 4)]\n[]"
+ },
+ "py-2jyhiy-if-x-else-yloy-for-x-in-xs2l": {
+  "text": "['lo', 'hi', 'hi']\n[12, 7]"
+ },
+ "py-max-and-min": {
+  "text": "'banana'\n'banana'\n0"
+ },
+ "py-key1plambda-p1m-1419p2jyagey2l18-p2jynam": {
+  "text": "[('Cy', 41), ('Al', 30), ('Bo', 30)]"
+ },
+ "py-lambda-x1m-x-16-k": {
+  "text": "10\n['ccc', 'bb', 'a']"
+ },
+ "py-Stable-sorting": {
+  "text": "[('b', 1), ('c', 1), ('a', 2)]"
+ },
+ "py-sorted14xs152j19k1m2l": {
+  "text": "[1, 2, 3]\n[3, 1, 2]\n[2, 3]"
+ },
+ "py-raise": {
+  "text": "2.5\nValueError: n must not be negative"
+ },
+ "py-return": {
+  "text": "'plus'\nNone"
+ },
+ "py-yield": {
+  "text": "3\n[2, 1]"
+ },
+ "py-16args": {
+  "text": "(1, (2, 3))\n1 2 3"
+ },
+ "py-1616kwargs": {
+  "text": "{'size': 3, 'colour': 'red'}\n{'a': 1, 'b': 2}"
+ },
+ "py-Type-hints": {
+  "text": "1.5\n{'x': list[float], 'return': <class 'float'>}"
+ },
+ "py-docstring": {
+  "text": "'Area of a circle with radius r.'"
+ },
+ "py-closure": {
+  "text": "20"
+ },
+ "py-map-and-filter": {
+  "text": "[2, 3]\n['1', '2']\n[2, 3]"
+ },
+ "py-nonlocal-or-global": {
+  "text": "(1, 2)"
+ },
+ "py-yiny": {
+  "text": "True\nTrue\nTrue"
+ },
+ "py-split1415": {
+  "text": "['a', 'b', 'c']\n['two', 'words']\n['a', 'b=c']"
+ },
+ "py-replace1415": {
+  "text": "'a b c'\n'a-b-c'"
+ },
+ "py-2kd": {
+  "text": "['7', '12']\n['1', '2']"
+ },
+ "py-2kw": {
+  "text": "['hi', 'there_you', 'ok']"
+ },
+ "py-2ks": {
+  "text": "['a', 'b', 'c']"
+ },
+ "py-1a": {
+  "text": "['cat', 'cut', 'c9t']"
+ },
+ "py-17": {
+  "text": "['aaa', 'a']\n['<b>x</b>']\n['<b>', '</b>']"
+ },
+ "py-16": {
+  "text": "['a', 'ab', 'abbb']"
+ },
+ "py-1r": {
+  "text": "['color', 'colour']"
+ },
+ "py-2m": {
+  "text": "(True, False)"
+ },
+ "py-10": {
+  "text": "(True, False)"
+ },
+ "py-ry1a1a1ay": {
+  "text": "(1, 2)\nC:\\new"
+ },
+ "py-findall": {
+  "text": "['1', '22']\n[('a', '1'), ('b', '22')]"
+ },
+ "py-141r1m1a1a1a15": {
+  "text": "['ababab', 'ab']\n['ab', 'ab']"
+ },
+ "py-141rxx15": {
+  "text": "['80']"
+ },
+ "py-search": {
+  "text": "('42 km', '42')\nNone"
+ },
+ "py-1agroup": {
+  "text": "'ana@uni'\n'ana'\n('ana', 'uni')"
+ },
+ "py-y18-y1ajoin14xs15": {
+  "text": "'a, b, c'\n'xy'\nTypeError: sequence item 0: expected str instance, int found"
+ },
+ "py-fy3fx1m1a2f3hy": {
+  "text": "'1234.57'\n'1,235'\n'25.6%'\n'007|   hi|'"
+ },
+ "py-s2j1m42l": {
+  "text": "'2026'\n'12'"
+ },
+ "py-y7y1azfill14315": {
+  "text": "'007'\n(['10', '9'], ['09', '10'])"
+ },
+ "py-re1asub": {
+  "text": "'12-31 and 5-1'\n'a b'"
+ },
+ "py-type1415": {
+  "text": "(<class 'int'>, <class 'str'>, <class 'list'>)\nTrue"
+ },
+ "py-dict": {
+  "text": "30\n'?'\nname Ana\nage 30"
+ },
+ "py-append": {
+  "text": "[1, 2, [3, 4]]"
+ },
+ "py-try-1b-except-1b-finally": {
+  "text": "checked 3.5\n3.5\nchecked abc\nNone"
+ },
+ "py-2jmean14s15-for-s-in-scores2l": {
+  "text": "[2.0, 5.0]\n{'hi': 2, 'you': 3}"
+ },
+ "py-SMILES": {
+  "text": "['C', 'C', 'O', 'Cl']"
+ },
+ "py-set": {
+  "text": "2\nTrue\n({1, 2, 3}, {2}, {1})"
+ },
+ "py-np1aarray1415": {
+  "text": "array([2, 3, 4])\n[1, 2, 3, 1]"
+ },
+ "py-np1aarray142j118-21a52l15": {
+  "text": "array([1. , 2.5])\ndtype('<U11')"
+ },
+ "py-int8": {
+  "text": "(2, 16)\narray([-128], dtype=int8)"
+ },
+ "py-img2j1a1a1a18-02l": {
+  "text": "array([[9., 0.],\n       [0., 0.]])"
+ },
+ "py-np1aadd1areduce": {
+  "text": "np.int32(6)\nnp.int32(24)\narray([1, 3, 6])"
+ },
+ "py-np1asum": {
+  "text": "(np.int32(10), array([4, 6]), array([3, 7]))"
+ },
+ "py-ufunc": {
+  "text": "array([1., 2., 3.])\n<class 'numpy.ufunc'>"
+ },
+ "py-reshape": {
+  "text": "array([[0, 1, 2],\n       [3, 4, 5]])\n(3, 2)"
+ },
+ "py-view": {
+  "text": "array([99,  1,  2,  3])"
+ },
+ "py-1s-and-16": {
+  "text": "array([[ 7, 10],\n       [15, 22]])\narray([[ 1,  4],\n       [ 9, 16]])"
+ },
+ "py-eigenvector": {
+  "text": "array([2., 3.])\narray([0., 3.])"
+ },
+ "py-Slices": {
+  "text": "array([2, 3, 4])"
+ },
+ "py-index-arrays": {
+  "text": "array([30, 10, 10])\narray([1, 8])"
+ },
+ "py-df1amean14axis1p015": {
+  "text": "a     2.0\nb    15.0\ndtype: float64\n0     5.5\n1    11.5\ndtype: float64"
+ },
+ "py-axis-0": {
+  "text": "(4,)\n(3,)"
+ },
+ "py-Shape-14318-415": {
+  "text": "(3, 4)\n(5,)\n(5, 1)"
+ },
+ "py-x2j1m18-None2l": {
+  "text": "(3, 1)\narray([[2, 3, 4],\n       [3, 4, 5],\n       [4, 5, 6]])"
+ },
+ "py-query1415": {
+  "text": "   age   city\n1   40  Trier"
+ },
+ "py-head1415": {
+  "text": "   x\n0  0\n1  1\n2  2"
+ },
+ "py-loc": {
+  "text": "np.int64(60)\n      cm\nBen  180"
+ },
+ "py-iloc": {
+  "text": "   kg\na  60\nb  80\n   kg\na  60\nb  80"
+ },
+ "py-df1aat2jyAnay18-ykgy2l": {
+  "text": "np.int64(60)"
+ },
+ "py-value2ncounts": {
+  "text": "a    2\nb    1\nName: count, dtype: int64\na    0.666667\nb    0.333333\nName: proportion, dtype: float64"
+ },
+ "py-Named-agg": {
+  "text": "      total  n\nshop          \na         4  2\nb         5  1"
+ },
+ "py-as2nindex1pFalse": {
+  "text": "  shop  qty\n0    a    4\n1    b    5"
+ },
+ "py-reset2nindex": {
+  "text": "  shop  total\n0    a      4\n1    b      5\n0    4\n1    5\nName: total, dtype: int64"
+ },
+ "py-groupby14yteamy152jyptsy2l1atransform14y": {
+  "text": "  team  pts  avg\n0    r    4  6.0\n1    b    6  6.0\n2    r    8  6.0"
+ },
+ "py-groupby142j1a1a1a2l151asum14151aunstack1": {
+  "text": "shop\na    4\nb    5\nName: qty, dtype: int64\n[('a', 2), ('b', 1)]"
+ },
+ "py-melt": {
+  "text": "  shop  year  sales\n0    a  2024      5\n1    a  2025      7"
+ },
+ "py-pivot": {
+  "text": "year  2024  2025\nshop            \na        5     7"
+ },
+ "py-pivot2ntable": {
+  "text": "year  2025\nshop      \na       12"
+ },
+ "py-unstack": {
+  "text": "day     x    y\nshop          \na     1.0  2.0\nb     3.0  NaN\nday   x  y\nshop      \na     1  2\nb     3  0"
+ },
+ "py-stack": {
+  "text": "a  x    1\n   y    3\nb  x    2\n   y    4\ndtype: int64"
+ },
+ "py-df2jcols2l": {
+  "text": "   c  a\n0  3  1\n('Series', 'DataFrame')"
+ },
+ "py-df1afilter14like1pyq2ny15": {
+  "text": "   q_1  q_2\n0    5    4\n   q_1\n0    5"
+ },
+ "py-df1arename": {
+  "text": "   weight   cm\n0      60  170"
+ },
+ "py-nlargest": {
+  "text": "   p  eur\n1  b    9\n2  c    7"
+ },
+ "py-rank14method1pyminy15": {
+  "text": "[1.0, 2.0, 2.0, 4.0]\n[1.0, 2.0, 2.0, 3.0]\n[1.0, 2.5, 2.5, 4.0]"
+ },
+ "py-query18-2j2j1a1a1a2l2l18-assign18-sort2n": {
+  "text": "   p  eur  usd\n2  c    7   14\n1  b    9   18"
+ },
+ "py-pd1aCategorical": {
+  "text": "['low', 'high', 'high']\narray([1, 0, 1], dtype=int8)"
+ },
+ "py-skiprows1p18-comment1p18-nrows1p18-names": {
+  "text": "   a  b\n0  1  2\n1  3  4"
+ },
+ "py-pd1aconcat": {
+  "text": "   x file\n0  1  jan\n1  2  feb"
+ },
+ "py-pd1aread2ncsv": {
+  "text": "   a    b\n0  1    x\n1  2  NaN"
+ },
+ "py-Index": {
+  "text": "('b', True, 2)\nTypeError: Index does not support mutable operations"
+ },
+ "py-index-with-two-levels": {
+  "text": "s  y\na  1    5\n   2    6\nb  1    7\nName: v, dtype: int64\ny\n1    5\n2    6\nName: v, dtype: int64"
+ },
+ "py-axis1p1": {
+  "text": "0    3\n1    8\ndtype: int64"
+ },
+ "py-apply": {
+  "text": "a    1\nb    2\ndtype: int64"
+ },
+ "py-df2jyay2l-16-df2jyby2l": {
+  "text": "0    3\n1    8\ndtype: int64"
+ },
+ "py-factorize": {
+  "text": "array([0, 1, 0])\narray(['b', 'a'], dtype='<U1')"
+ },
+ "py-df1ajoin": {
+  "text": "   x    y\np  1  9.0\nq  2  NaN"
+ },
+ "py-how1p": {
+  "text": "   k  v\n0  2  x\n   k    v\n0  1  NaN\n1  2    x\n   k    v\n0  1  NaN\n1  2    x\n2  3    y"
+ },
+ "py-how1pyinnery": {
+  "text": "(2, 1)"
+ },
+ "py-indicator1pTrue": {
+  "text": "   k      _merge\n0  1   left_only\n1  2        both\n2  3  right_only"
+ },
+ "py-axis1p0-underneath18-axis1p1-side-by-sid": {
+  "text": "   x  y\n0  1  3\n1  2  4\n(4, 1)"
+ },
+ "py-NaN": {
+  "text": "False\n[False, True, False]\nnp.float64(4.0)"
+ },
+ "py-1astr": {
+  "text": "['ana', 'ben', nan]"
+ },
+ "py-regex1pTrue": {
+  "text": "['a#', 'b#']\n['a1', 'b22']"
+ },
+ "py-explode": {
+  "text": "   id tags\n0   1    a\n0   1    b\n1   2    c"
+ },
+ "py-reset2nindex14drop1pTrue15-or-ignore2nin": {
+  "text": "[0, 0, 1]\n[0, 1, 2]"
+ },
+ "py-pd1ato2ndatetime1415": {
+  "text": "Timestamp('2026-04-03 00:00:00')\nTimestamp('2026-03-04 00:00:00')\n'Thursday'"
+ },
+ "py-s1arolling143151asum1415": {
+  "text": "0    NaN\n1    NaN\n2    6.0\n3    9.0\ndtype: float64"
+ },
+ "py-merge": {
+  "text": "   id  x    v\n0   1  p  NaN\n1   2  q  5.0\n2   2  q  6.0"
+ },
+ "py-O14n15": {
+  "text": "10 3 100\n1000 10 1000000\n100000 17 10000000000"
+ },
+ "py-nested-loop": {
+  "text": "[(0, 2)]"
+ },
+ "py-hash-map": {
+  "text": "1"
+ },
+ "py-two-pointers": {
+  "text": "(1, 3)"
+ },
+ "py-deque": {
+  "text": "1\ndeque([2, 3])"
+ },
+ "py-deque1apopleft1415": {
+  "text": "'a'\ndeque(['b'])"
+ },
+ "py-list1apop14015": {
+  "text": "1\n[2, 3]"
+ },
+ "py-from-bisect-import-bisect2nleft": {
+  "text": "(1, 3)"
+ },
+ "py-heapq": {
+  "text": "1\n(1, 4)"
+ },
+ "py-Largest-first": {
+  "text": "9"
+ },
+ "py-call-stack": {
+  "text": "wait for 2\nwait for 1\nwait for 0\n2"
+ },
+ "py-itertools1apermutations-and-combinations": {
+  "text": "[('a', 'b'), ('a', 'c'), ('b', 'a'), ('b', 'c'), ('c', 'a'), ('c', 'b')]\n[('a', 'b'), ('a', 'c'), ('b', 'c')]"
+ },
+ "py-DFS": {
+  "text": "['a', 'b', 'd', 'c']"
+ },
+ "py-1scache": {
+  "text": "1548008755920"
+ },
+ "py-dp2ji2l": {
+  "text": "[1, 1, 2, 3, 5, 8]"
+ },
+ "py-import": {
+  "text": "True\n4.0"
+ },
+ "py-Module-names": {
+  "text": "(3.0, array([2., 3.]))"
+ },
+ "r-2m": {
+  "text": "[1] 8\n[1] -4\n[1] 4"
+ },
+ "r-111b11": {
+  "text": "[1] 3\n[1] -4"
+ },
+ "r-1111": {
+  "text": "[1] 1\n[1] FALSE  TRUE FALSE  TRUE FALSE  TRUE"
+ },
+ "r-1921m3": {
+  "text": "[1] -2 -1  0  1  2  3\n[1] -2 -3\n[1] 0 1 2"
+ },
+ "r-1922m2": {
+  "text": "[1] -4\n[1] 4"
+ },
+ "r-bitwAnd14618-315": {
+  "text": "[1] 2\n[1] 7"
+ },
+ "r-identical": {
+  "text": "[1] TRUE\n[1] FALSE\n[1] TRUE"
+ },
+ "r-unique1415": {
+  "text": "[1] \"b\" \"a\"\n[1] 2"
+ },
+ "r-intersect": {
+  "text": "[1] 2 3"
+ },
+ "r-union": {
+  "text": "[1] 1 2 3"
+ },
+ "r-setdiff": {
+  "text": "[1] 1 3\nnumeric(0)"
+ },
+ "r-x-11in11-a": {
+  "text": "[1]  TRUE FALSE\n[1] 5 5"
+ },
+ "r-c14y3y18-415": {
+  "text": "[1] 1 2 3\n[1] \"3\" \"4\"\na b\n1 2"
+ },
+ "r-x10new-1o19-1": {
+  "text": "[1] \"a\"   \"new\""
+ },
+ "r-x10old-1o19-NULL": {
+  "text": "[1] \"a\""
+ },
+ "r-names14x15": {
+  "text": "[1] \"red\"  \"blue\"\nblue\n   5\n  red green\n    2     5"
+ },
+ "r-NULL": {
+  "text": "[1] 1 2\n[1] 0\n[1] TRUE"
+ },
+ "r-1a1a1a": {
+  "text": "[1] \"HI-THERE\"\n[1] \"a\" \"b\""
+ },
+ "r-1o1o19": {
+  "text": "[1] 2"
+ },
+ "r-purrr1m1mmap1415": {
+  "text": "[[1]]\n[1] 10\n\n[[2]]\n[1] 20\n\n[1] 1 2 3"
+ },
+ "r-keep1415": {
+  "text": "[1] 2\n[1] 2 4 6"
+ },
+ "r-reduce1415": {
+  "text": "[1] 24\n[1]  1  2  6 24"
+ },
+ "r-sapply1415": {
+  "text": "[1] 1 4 9\n     [,1] [,2]\n[1,]    1    4\n[2,]    3    5\nlist()"
+ },
+ "r-Filter1415": {
+  "text": "[1] 5 3"
+ },
+ "r-Reduce1415": {
+  "text": "[1] 10\n[1]  1  3  6 10"
+ },
+ "r-recycling": {
+  "text": "[1] 11 22 13 24\nWarning: longer object length is not a multiple of shorter object length\n[1] 11 22 13"
+ },
+ "r-R-recycles": {
+  "text": "     [,1] [,2] [,3]\n[1,]    1    1    1\n[2,]    2    2    2\n     [,1] [,2] [,3]\n[1,]    1    3    2\n[2,]    2    1    3"
+ },
+ "r-12-14and1518-3g-14or1518-x-14not15": {
+  "text": "[1] FALSE  TRUE FALSE\n[1]  TRUE FALSE  TRUE\n[1]  TRUE FALSE FALSE"
+ },
+ "r-sum1415": {
+  "text": "[1] 2\n[1] 0.6666667"
+ },
+ "r-NA-1p1p-NA": {
+  "text": "[1] NA\n[1] NA NA\n[1] FALSE  TRUE"
+ },
+ "r-NA": {
+  "text": "[1] NA\n[1] NA\n[1] 4"
+ },
+ "r-x-1p1p-NA": {
+  "text": "[1] NA NA NA\n[1] 1 3"
+ },
+ "r-is1ana": {
+  "text": "[1] FALSE  TRUE FALSE\n[1] 1"
+ },
+ "r-logical-1o-integer-1o-double-1o-characte": {
+  "text": "[1] \"integer\"\n[1] \"double\"\n[1] \"TRUE\" \"1.5\"  \"a\""
+ },
+ "r-typeof": {
+  "text": "[1] \"integer\"\n[1] \"double\"\n[1] \"integer\""
+ },
+ "r-class": {
+  "text": "[1] \"numeric\"\n[1] \"factor\"\n[1] \"tbl_df\"     \"tbl\"        \"data.frame\""
+ },
+ "r-c14118-NULL18-215": {
+  "text": "[1] 2\n[1] 3"
+ },
+ "r-c14118-NA18-215": {
+  "text": "[1] 3\n[1] 1.5"
+ },
+ "r-m2jrow18-column2l": {
+  "text": "     [,1] [,2] [,3]\n[1,]    1    3    5\n[2,]    2    4    6\n[1] 6\n[1] 1 3 5"
+ },
+ "r-2j-2l": {
+  "text": "$a\n[1] 1\n\n[1] \"list\""
+ },
+ "r-2j2j-2l2l": {
+  "text": "[1] 2\n[1] \"character\""
+ },
+ "r-tibble1415": {
+  "text": "# A tibble: 3 x 2\n      x     y\n  <int> <dbl>\n1     1     2\n2     2     4\n3     3     6\nWarning: Unknown or uninitialised column: `z`.\nNULL"
+ },
+ "r-df2jrows18-columns2l": {
+  "text": "  name age\n1  Ana  30\n[1] 30 25"
+ },
+ "r-Factor-levels": {
+  "text": "[1] \"low\"  \"high\"\n[1] 2 1\n[1] low  high\nLevels: low high"
+ },
+ "r-ifelse": {
+  "text": "[1] \"pass\" \"fail\" NA"
+ },
+ "r-if-1415": {
+  "text": "[1] \"big\"\nError: the condition has length > 1"
+ },
+ "r-next": {
+  "text": "[1] 1\n[1] 3\n[1] 4"
+ },
+ "r-break": {
+  "text": "[1] 1\n[1] 2"
+ },
+ "r-Curly-brackets": {
+  "text": "[1] 10"
+ },
+ "r-2k14v15": {
+  "text": "[1] 10 20 30\n[1] 20"
+ },
+ "r-3g1q": {
+  "text": "[1] 5\nf(x, y)"
+ },
+ "r-x-3g1q-mean1415": {
+  "text": "[1] 2"
+ },
+ "r-111q11": {
+  "text": "[1] 5"
+ },
+ "r-pets-111q11-lm14kg-3i-age18-data-1p-1a15": {
+  "text": "(Intercept)         age\n -0.6666667   2.5000000"
+ },
+ "r-map2ndbl18-map2nint18-map2nchr18-map2nlg": {
+  "text": "a b\n2 5\n[1] \"X\" \"Y\"\nError: i In index: 1.\nCaused by error:\n! Result must be length 1, not 2."
+ },
+ "r-map2ndbl14tests18-yp1avaluey15": {
+  "text": "[1] 0.01 0.40"
+ },
+ "r-map1415": {
+  "text": "[[1]]\n[1] \"a\"\n\n[[2]]\n[1] \"a\" \"b\""
+ },
+ "r-message1415": {
+  "text": "[1] 42"
+ },
+ "r-stop1415": {
+  "text": "[1] 2\nError: x must be a number"
+ },
+ "r-return1415": {
+  "text": "[1] NA\n[1] 3"
+ },
+ "r-str2n1a1a1a": {
+  "text": "[1] 4 3\n[1] \"KIWI\" \"FIG\"\n[1] TRUE TRUE"
+ },
+ "r-str2ntrim": {
+  "text": "[1] \"hi there\"\n[1] \"hi there\""
+ },
+ "r-str2nsplit": {
+  "text": "[[1]]\n[1] \"a\" \"b\"\n\n[1] \"a\" \"b\""
+ },
+ "r-str2nc14collapse-1p-y18-y15": {
+  "text": "[1] \"x1\" \"x2\" \"x3\"\n[1] \"a, b\"\n[1] NA"
+ },
+ "r-glue14y3fname3h1m-3fscore3hy15": {
+  "text": "Ana: 10\nBen: 8"
+ },
+ "r-grepl18-sub-and-regmatches": {
+  "text": "[1]  TRUE FALSE\n[1] \"#bc\"\n[[1]]\n[1] \"1\"  \"22\""
+ },
+ "r-nchar18-substr18-paste18-sprintf18-gsub1": {
+  "text": "[1] 5\n[1] \"ell\"\n[1] \"a-b\"\n[1] \"2.3 kg\"\n[1] \"heLLo\""
+ },
+ "r-y2k2kdy": {
+  "text": "[1] 2\n\\d[1] \"12\""
+ },
+ "r-ry142kd1715y": {
+  "text": "[1] TRUE\n[1] \"12\""
+ },
+ "r-str2nmatch": {
+  "text": "     [,1]      [,2]  [,3]\n[1,] \"ana@uni\" \"ana\" \"uni\"\n[2,] NA        NA    NA"
+ },
+ "r-2k1": {
+  "text": "[1] \"12-31\""
+ },
+ "r-complete1415": {
+  "text": "# A tibble: 4 x 3\n    day shop      n\n  <dbl> <chr> <dbl>\n1     1 a         5\n2     1 b         3\n3     2 a         2\n4     2 b         0"
+ },
+ "r-mutate14code-1p-str2nc14land18-y19y18-ye": {
+  "text": "# A tibble: 1 x 3\n  land   year code\n  <chr> <dbl> <chr>\n1 LU     2026 LU-2026"
+ },
+ "r-unite": {
+  "text": "# A tibble: 1 x 1\n  code\n  <chr>\n1 LU-2026"
+ },
+ "r-dmy18-mdy18-ymd": {
+  "text": "[1] \"2026-12-24\"\n[1] \"2026-12-24\" \"2026-12-24\"\n[1] \"2027-01-01\""
+ },
+ "r-as1aDate": {
+  "text": "[1] \"2026-12-24\"\n[1] 9"
+ },
+ "r-11161118-t14A1518-solve14A1518-det14A151": {
+  "text": "     [,1] [,2]\n[1,]    4    0\n[2,]    0   16\n     [,1] [,2]\n[1,]  0.5 0.00\n[2,]  0.0 0.25\n[1] 8\n[1] 4 2"
+ },
+ "r-if2nany1415-or-if2nall1415": {
+  "text": "# A tibble: 2 x 3\n     id    q1    q2\n  <int> <dbl> <dbl>\n1     1     1    NA\n2     2    NA    NA\n# A tibble: 1 x 3\n     id    q1    q2\n  <int> <dbl> <dbl>\n1     3     3     5"
+ },
+ "r-pivot2nwider1415": {
+  "text": "# A tibble: 1 x 3\n  shop     kg   eur\n  <chr> <dbl> <dbl>\n1 a         5     9"
+ },
+ "r-pivot2nlonger": {
+  "text": "# A tibble: 2 x 3\n  shop  year  sales\n  <chr> <chr> <dbl>\n1 a     2024      5\n2 a     2025      7"
+ },
+ "r-as1ainteger1415": {
+  "text": "[1] 13\n[1] 3"
+ },
+ "r-col2ntypes-1p-yiD19y": {
+  "text": "# A tibble: 1 x 2\n     id day\n  <int> <date>\n1     1 2026-12-24"
+ },
+ "r-read2ndelim": {
+  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2"
+ },
+ "r-read2ncsv": {
+  "text": "# A tibble: 2 x 2\n  name    age\n  <chr> <dbl>\n1 Ana      30\n2 Ben      NA"
+ },
+ "r-read2ncsv2": {
+  "text": "# A tibble: 1 x 2\n  name     kg\n  <chr> <dbl>\n1 Ana    61.5"
+ },
+ "r-read2ntsv": {
+  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2"
+ },
+ "r-11d1b11m1b11Y": {
+  "text": "[1] \"2026-04-03\""
+ },
+ "r-11m1b11d1b11Y": {
+  "text": "[1] \"2026-03-04\""
+ },
+ "r-skip-1p-1": {
+  "text": "# A tibble: 1 x 2\n      a     b\n  <dbl> <dbl>\n1     1     2"
+ },
+ "r-filter14age-1q-3018-city-1p1p-yLuxy15": {
+  "text": "# A tibble: 1 x 2\n    age city\n  <dbl> <chr>\n1    40 Lux"
+ },
+ "r-filter18-select18-mutate18-arrange": {
+  "text": "# A tibble: 2 x 4\n  item    qty price total\n  <chr> <dbl> <dbl> <dbl>\n1 mug       5     8    40\n2 tea       2     3     6"
+ },
+ "r-if2nelse1415": {
+  "text": "[1] \"small\" \"big\"   \"?\""
+ },
+ "r-case2nwhen1415": {
+  "text": "[1] \"low\"  \"mid\"  \"high\""
+ },
+ "r-1adefault": {
+  "text": "[1] \"plus\"  \"other\""
+ },
+ "r-recode2nvalues14x18-yfy-3i-yfemaley15": {
+  "text": "[1] \"female\" \"male\"   NA"
+ },
+ "r-recode2nvalues-and-replace2nvalues": {
+  "text": "[1] \"female\" \"m\"      \"x\"\n[1] \"female\" NA       NA"
+ },
+ "r-starts2nwith18-ends2nwith18-contains18-w": {
+  "text": "[1] \"q_a\" \"q_b\"\n[1] \"q_a\" \"q_b\"\n[1] \"id\"  \"q_a\" \"q_b\""
+ },
+ "r-group2nby14shop15-3g1q-summarise141a1a1a": {
+  "text": "# A tibble: 2 x 2\n  shop  total\n  <chr> <dbl>\n1 a         4\n2 b         5"
+ },
+ "r-ungroup1415": {
+  "text": "# A tibble: 3 x 4\n  shop    qty     n   all\n  <chr> <dbl> <int> <int>\n1 a         1     2     3\n2 a         3     2     3\n3 b         5     1     3"
+ },
+ "r-summarise1415": {
+  "text": "# A tibble: 2 x 3\n  shop  total     n\n  <chr> <dbl> <int>\n1 a         4     2\n2 b         5     1"
+ },
+ "r-mutate1415-with-1aby": {
+  "text": "# A tibble: 3 x 3\n  team    pts   avg\n  <chr> <dbl> <dbl>\n1 r         4     6\n2 b         6     6\n3 r         8     6"
+ },
+ "r-mutate14avg-1p-mean14pts1518-1aby-1p-tea": {
+  "text": "# A tibble: 3 x 3\n  team    pts   avg\n  <chr> <dbl> <dbl>\n1 r         4     6\n2 b         6     6\n3 r         8     6"
+ },
+ "r-mutate1415": {
+  "text": "# A tibble: 3 x 3\n      x double big\n  <int>  <dbl> <lgl>\n1     1      2 FALSE\n2     2      4 TRUE\n3     3      6 TRUE"
+ },
+ "r-1aby": {
+  "text": "# A tibble: 2 x 2\n  shop  total\n  <chr> <dbl>\n1 a         4\n2 b         5"
+ },
+ "r-n1415": {
+  "text": "# A tibble: 2 x 2\n  shop      n\n  <chr> <int>\n1 a         2\n2 b         1\n# A tibble: 2 x 2\n  shop      n\n  <chr> <int>\n1 a         2\n2 b         1"
+ },
+ "r-n2ndistinct": {
+  "text": "[1] 2\n[1] 2"
+ },
+ "r-tidyselect": {
+  "text": "[1] \"a\" \"b\"\n[1] \"a\" \"b\""
+ },
+ "r-all2nof": {
+  "text": "# A tibble: 1 x 1\n      a\n  <dbl>\n1     1\nError: i In argument: `all_of(want)`.\nCaused by error in `all_of()`:\n! Can't subset elements that don't exist.\nx Element `z` doesn't exist."
+ },
+ "r-any2nof": {
+  "text": "# A tibble: 1 x 1\n      a\n  <dbl>\n1     1"
+ },
+ "r-with2nties-1p-FALSE": {
+  "text": "# A tibble: 3 x 2\n  p       eur\n  <chr> <dbl>\n1 a         9\n2 b         7\n3 c         7\n# A tibble: 2 x 2\n  p       eur\n  <chr> <dbl>\n1 a         9\n2 b         7"
+ },
+ "r-left2njoin": {
+  "text": "# A tibble: 2 x 2\n     id city\n  <dbl> <chr>\n1     1 <NA>\n2     2 Lux"
+ },
+ "r-full2njoin": {
+  "text": "# A tibble: 3 x 3\n     id x     city\n  <int> <chr> <chr>\n1     1 p     <NA>\n2     2 q     Lux\n3     3 <NA>  Trier"
+ },
+ "r-join2nby14id-1p1p-person2nid15": {
+  "text": "# A tibble: 2 x 2\n     id city\n  <dbl> <chr>\n1     1 <NA>\n2     2 Lux"
+ },
+ "r-semi2njoin18-anti2njoin": {
+  "text": "# A tibble: 1 x 1\n     id\n  <int>\n1     2\n# A tibble: 2 x 1\n     id\n  <int>\n1     1\n2     3"
+ },
+ "r-age-1q1p-from": {
+  "text": "# A tibble: 4 x 3\n    age  from band\n  <dbl> <dbl> <chr>\n1    10     0 child\n2    70     0 child\n3    70    18 adult\n4    70    65 senior"
+ },
+ "r-closest1415": {
+  "text": "# A tibble: 2 x 3\n    age  from band\n  <dbl> <dbl> <chr>\n1    10     0 child\n2    70    65 senior"
+ },
+ "r-bind2ncols": {
+  "text": "# A tibble: 2 x 2\n      x y\n  <int> <chr>\n1     1 a\n2     2 b"
+ },
+ "r-bind2nrows14jan18-feb18-1aid-1p-ymonthy1": {
+  "text": "# A tibble: 2 x 3\n  month     x y\n  <chr> <dbl> <chr>\n1 jan       1 <NA>\n2 feb       2 new"
+ },
+ "r-separate2nlonger2ndelim14parts18-delim-1": {
+  "text": "# A tibble: 3 x 2\n     id parts\n  <int> <chr>\n1     1 a\n2     1 b\n3     2 c"
+ },
+ "r-names2nprefix": {
+  "text": "# A tibble: 2 x 3\n     id week      n\n  <dbl> <chr> <dbl>\n1     1 1         5\n2     1 2         7"
+ },
+ "r-names2ntransform": {
+  "text": "# A tibble: 1 x 3\n     id  year value\n  <dbl> <int> <dbl>\n1     1  2024     5"
+ },
+ "r-names2npattern": {
+  "text": "# A tibble: 2 x 3\n     id year  value\n  <dbl> <chr> <dbl>\n1     1 2024      5\n2     1 2025      6"
+ },
+ "r-List-column": {
+  "text": "# A tibble: 2 x 2\n     id v\n  <int> <list>\n1     1 <int [3]>\n2     2 <chr [1]>\n# A tibble: 2 x 2\n  g     data\n  <chr> <list>\n1 a     <tibble [2 x 1]>\n2 b     <tibble [1 x 1]>"
+ },
+ "r-unnest1415": {
+  "text": "# A tibble: 3 x 2\n  g         x\n  <chr> <int>\n1 a         1\n2 a         2\n3 b         3"
+ },
+ "r-split1415-plus-map1415": {
+  "text": "a b\n2 5"
+ },
+ "r-world-3g1q-split143iland15-3g1q-map142k1": {
+  "text": "A B\n2 1"
+ },
+ "r-broom": {
+  "text": "# A tibble: 2 x 5\n  term        estimate std.error statistic  p.value\n  <chr>          <dbl>     <dbl>     <dbl>    <dbl>\n1 (Intercept)    37.3      1.88      19.9  8.24e-19\n2 wt             -5.34     0.559     -9.56 1.29e-10"
+ },
+ "r-tidy1415": {
+  "text": "# A tibble: 2 x 5\n  term        estimate std.error statistic  p.value\n  <chr>          <dbl>     <dbl>     <dbl>    <dbl>\n1 (Intercept)    37.3      1.88      19.9  8.24e-19\n2 wt             -5.34     0.559     -9.56 1.29e-10"
+ },
+ "r-glance1415": {
+  "text": "# A tibble: 1 x 3\n  r.squared  p.value  nobs\n      <dbl>    <dbl> <int>\n1     0.753 1.29e-10    32"
+ },
+ "r-augment1415": {
+  "text": "# A tibble: 2 x 4\n    mpg    wt .fitted .resid\n  <dbl> <dbl>   <dbl>  <dbl>\n1    21  2.62    23.3 -2.28\n2    21  2.88    21.9 -0.920"
+ },
+ "r-coef14m15": {
+  "text": "(Intercept)          wt\n  37.285126   -5.344472\n[1] -5.344472"
+ },
+ "r-summary14m15": {
+  "text": "[1] 0.7528328"
+ },
+ "r-R4y": {
+  "text": "[1] 0.7528328\n[1] 0.7528328"
+ },
+ "r-library1415": {
+  "text": "[1] 3"
+ },
+ "r-pkg1m1mfun1415": {
+  "text": "[1] 2\n[1] 1"
+ },
+ "r-filter1415": {
+  "text": "# A tibble: 2 x 1\n      x\n  <int>\n1     3\n2     4\nTime Series:\nStart = 1\nEnd = 5\nFrequency = 1\n[1] NA  2  3  4 NA"
+ },
+ "r-select18-across": {
+  "text": "# A tibble: 1 x 3\n  shop     kg   eur\n  <chr> <dbl> <dbl>\n1 a       1.2   5.7\n# A tibble: 1 x 5\n  shop     kg   eur kg_double eur_double\n  <chr> <dbl> <dbl>     <dbl>      <dbl>\n1 a      1.23  5.68      2.47       11.4"
+ },
+ "r-data-frame": {
+  "text": "[1] 30 25\n[1] TRUE\n[1] 2"
+ },
+ "r-lm1415": {
+  "text": "(Intercept)          wt\n  37.285126   -5.344472"
+ },
+ "r-aes1415": {
+  "plot": true
+ },
+ "r-ggplot1415": {
+  "plot": true
+ },
+ "r-geom2npoint14colour-1p-yredy18-size-1p-3": {
+  "plot": true
+ },
+ "r-aes14group-1p-country15": {
+  "plot": true
+ },
+ "r-17": {
+  "plot": true
+ },
+ "r-A-plot-as-an-object": {
+  "plot": true
+ },
+ "r-geom2nbar": {
+  "plot": true
+ },
+ "r-geom2ncol": {
+  "plot": true
+ },
+ "r-geom2njitter14width-1p-01a115": {
+  "plot": true
+ },
+ "r-geom2nboxplot1415": {
+  "plot": true
+ },
+ "r-geom2nviolin1415": {
+  "plot": true
+ },
+ "r-geom2nhistogram1415": {
+  "plot": true
+ },
+ "r-after2nstat1415": {
+  "plot": true
+ },
+ "r-factor14x18-levels-1p-1a1a1a15": {
+  "text": "[1] \"Mon\" \"Tue\" \"Wed\"\nf\nMon Tue Wed\n  1   2   0"
+ },
+ "r-fct2nreorder": {
+  "plot": true
+ },
+ "r-scale2ny2nlog101415": {
+  "plot": true
+ },
+ "r-scale2ncolour2nviridis2nc1415": {
+  "plot": true
+ },
+ "r-theme1415": {
+  "plot": true
+ },
+ "r-facet2nwrap": {
+  "plot": true
+ },
+ "r-facet2ngrid": {
+  "plot": true
+ },
+ "r-annotate": {
+  "plot": true
+ },
+ "r-inherit1aaes-1p-FALSE": {
+  "plot": true
+ },
+ "r-guides1415": {
+  "plot": true
+ },
+ "r-element2ntext18-element2nline18-element2": {
+  "plot": true
+ },
+ "r-element2nblank1415": {
+  "plot": true
+ },
+ "r-legend": {
+  "plot": true
+ }
+}
