@@ -47,6 +47,17 @@ for (const s of all) {
   for (const m of s.must ?? []) if (!bare(s.sol).includes(m)) fail(s.id, `solution lacks ${m}`)
   for (const m of s.ban ?? []) if (bare(s.sol).includes(m)) fail(s.id, `solution uses banned ${m}`)
 }
+// Every course module must point to lessons that exist and that really teach its terms.
+const { course } = await load('src/content/course.ts')
+const byId = new Map(chapters.flatMap((c) => c.lessons).map((l) => [l.id, JSON.stringify({ ...l, steps: l.steps.map(({ scene, ...s }) => s) }).replaceAll('\\"', '"')]))
+for (const m of course) {
+  for (const id of m.lessons) if (!byId.has(id)) fail(m.title, `no lesson ${id}`)
+  const text = m.lessons.map((id) => byId.get(id) ?? '').join(' ')
+  const gone = m.terms.filter((t) => !text.includes(t))
+  if (gone.length) fail(`${m.kind} ${m.title}`, `not covered: ${gone.join(', ')}`)
+}
+for (const id of byId.keys()) if (chapters.find((c) => c.lessons.some((l) => l.id === id)).exam && !course.some((m) => m.lessons.includes(id))) fail(id, 'exam lesson not linked to a module')
+
 const codes = all.filter((s) => s.t === 'code' && (!only || s.lang === only || s.id.startsWith(only)))
 const judge = (s, label, err, results) => {
   const pass = !err && results.length === s.tests.length && results.every((r) => r.ok)
@@ -88,6 +99,7 @@ say <- function(id, label, v) { for (x in v) cat(id, label, gsub("\\n", " / ", x
     if (label === 'solution') for (const x of results) if (/^Error/.test(x.want) || x.want === 'NULL') fail(s.id, `odd expected value for ${x.t}: ${x.want}`)
   }
 }
+console.log(`${course.length} course modules`)
 console.log(`${codes.length} coding exercises (${py.length} Python, ${rs.length} R), ${all.filter((s) => s.t === 'predict').length} predictions, ${all.filter((s) => !s.t).length} cards`)
 if (bad.length) { console.error(bad.join('\n')); process.exit(1) }
 console.log('All good.')

@@ -11,6 +11,11 @@ export const ch6: Chapter = {
           scene: S.gitFlow, code: '# In the terminal\n# git status            what changed?\n# git add plot.qmd      put it in the box\n# git commit -m "Fix axis labels"\n# git pull              get the others\' work\n# git push              share yours',
           why: 'The staging step lets you save related changes together and leave the rest.', alt: 'Positron\'s Source Control panel does the same with buttons.', hood: 'A commit is a snapshot of the whole project with a link to the one before. A branch is just a name for the latest one.',
         }),
+        idea('Start, copy, look back', 'Three ways to begin, and how to see the past.', {
+          code: '# git init                 make this folder a repository\n# git clone git@host:me/ex1.git    copy one from a server (SSH)\n# Fork button              your own copy on GitLab, then clone that\n#\n# git log --oneline        history, newest first\n# git diff                 what changed since the last add?\n# git restore plot.qmd     throw away changes in a file\n# git switch -c new-idea   new branch',
+          why: 'In this course you fork an exercise, clone your fork, commit and push. That is how you hand it in.', alt: 'HTTPS works too, but asks for a token. SSH uses a key pair: the public half goes to the server.',
+          hood: 'git restore cannot be undone for work you never committed. So commit small and often.',
+        }),
         predict('git-p1', 'py', 'You committed, but your teammate sees nothing. Why?', '', ['You forgot git add', 'You forgot git push', 'They need a new clone'], 1, 'A commit lives on your computer until you push.'),
         predict('git-p2', 'py', 'git push is rejected because the remote has new work. What now?', '', ['git push --force', 'git pull, solve conflicts if any, then push', 'Delete the repository'], 1, 'Force would throw away your teammate\'s commits. Pull first, every time you start work.'),
         idea('What a conflict looks like', 'Two people changed the same line. Git asks you to choose.', {
@@ -21,6 +26,7 @@ export const ch6: Chapter = {
       ],
       cards: [
         card('git-k1', 'Git: the daily routine', 'pull, work, status, add, commit, push'),
+        card('git-k4', 'Git: fork vs clone', 'A fork is your own copy on the server. A clone is a copy on your computer.'),
         card('git-k2', 'Git: what is a good commit message?', 'Short, says what it does: "Fix axis labels". Not "stuff".'),
         oral('git-k3', 'Why version control, when you could just copy the folder?', 'You see who changed what and why, can go back to any state, and several people can work at once without overwriting each other.'),
       ],

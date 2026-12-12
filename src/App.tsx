@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { chapters, exercises, flow, lessons, reps, type Rep } from './content'
+import { course, COURSE } from './content/course'
 import { projects } from './content/projects'
 import type { Lesson } from './content/types'
 import type { Lang, RunResult } from './engine/types'
@@ -219,6 +220,18 @@ function Projects() {
       <p><b>Stretch:</b> <Rich text={p.stretch} /></p><p><b>Explain out loud:</b> <Rich text={p.talk} /></p></article> })}</main>
 }
 
+function Course() {
+  const st = useStore()
+  const ready = course.filter((m) => m.lessons.every((id) => st.done[id])).length
+  return <main className="page"><h1>Course map</h1>
+    <p className="lead">Every lecture, exercise and project of MADS4, and where you train it here. {ready} of {course.length} fully done.</p>
+    <p>For the graded projects and exercises, the skills are trained on other data. The tasks themselves stay yours.</p>
+    <ul className="list map">{course.map((m) => { const n = m.lessons.filter((id) => st.done[id]).length; return <li key={m.kind + m.title}>
+      <div><b>{m.title}</b><small>{new Date(m.date + 'T12:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · {m.kind} · {n} of {m.lessons.length} done · <a href={COURSE + m.url} target="_blank" rel="noreferrer">course page</a></small></div>
+      <div className="chips">{m.lessons.map((id) => <a key={id} className={`chip${st.done[id] ? ' ok' : ''}`} href={`#/learn/${id}`}>{st.done[id] ? '✓ ' : ''}{lessons.find((l) => l.id === id)?.title}</a>)}</div>
+      {m.note && <p className="hint-line">{m.note}</p>}</li> })}</ul></main>
+}
+
 function Scratch() {
   const [lang, setLang] = useState<Lang>('py')
   const [src, setSrc] = useState({ py: 'import pandas as pd\n\ndf = pd.DataFrame({"a": [1, 2, 3]})\ndf', r: 'library(dplyr)\n\ntibble(a = 1:3) |> mutate(b = a * 2)' })
@@ -260,11 +273,11 @@ export function App() {
   const focus = ['learn', 'review', 'drill', 'do'].includes(page)
   const lesson = lessons.find((l) => l.id === id)
   const body = page === '' ? <Home /> : page === 'learn' ? (lesson ? <LessonPage key={id} l={lesson} /> : <Lost />) : page === 'review' ? <ReviewPage key={id} /> : page === 'drill' ? <DrillPage /> : page === 'do' ? <OnePage key={id} id={id} />
-    : page === 'exam' ? <ExamPage /> : page === 'library' ? <Library /> : page === 'projects' ? <Projects /> : page === 'scratch' ? <Scratch /> : page === 'method' ? <Method /> : <Lost />
+    : page === 'exam' ? <ExamPage /> : page === 'library' ? <Library /> : page === 'course' ? <Course /> : page === 'projects' ? <Projects /> : page === 'scratch' ? <Scratch /> : page === 'method' ? <Method /> : <Lost />
   return <>
     {!focus && <nav className="top" aria-label="Main">
       <a className="logo" href="#/"><span aria-hidden="true"><i /><i /><i /><i /></span>Reps</a>
-      <div className="links">{[['drill', 'Mixed drill'], ['exam', 'Exam room'], ['projects', 'Projects'], ['library', 'Library'], ['scratch', 'Scratchpad'], ['method', 'How it works']].map(([p, t]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t}</a>)}</div>
+      <div className="links">{[['course', 'Course map'], ['drill', 'Mixed drill'], ['exam', 'Exam room'], ['projects', 'Projects'], ['library', 'Library'], ['scratch', 'Scratchpad'], ['method', 'How it works']].map(([p, t]) => <a key={p} href={`#/${p}`} aria-current={page === p ? 'page' : undefined}>{t}</a>)}</div>
       <div className="tools"><button className="mini wide" onClick={() => set({ sound: !st.sound })} aria-pressed={st.sound}>Sound {st.sound ? 'on' : 'off'}</button>
         <button className="mini wide" onClick={() => set({ theme: st.theme === 'auto' ? 'dark' : st.theme === 'dark' ? 'light' : 'auto' })}>Theme: {st.theme}</button></div>
     </nav>}
